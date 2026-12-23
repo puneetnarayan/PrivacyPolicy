@@ -407,7 +407,8 @@ clear what's real vs. deferred at any point.
   (verified against all three sign-modality cases: movable/fixed/dual).
   The North Indian polygon layout's 12 regions were verified
   self-consistent (every consecutive house shares a polygon edge, closing
-  into a valid clockwise cycle) and cross-checked on a real chart: house 1
+  into a valid cycle; it first ran clockwise, a mirror image of the usual
+  style, and was corrected to anticlockwise) and cross-checked on a real chart: house 1
   correctly lands on the natal Ascendant's sign, and the KP chart's real
   Placidus cusp signs matched previously-verified output exactly. Not
   visually compared against a second reference chart image, since this
@@ -805,6 +806,16 @@ clear what's real vs. deferred at any point.
   4,000 random charts where the event is promised or the risk is shown:
   marriage 80%, child 81%, home 82%, court 79%, money 92%, loss 83%,
   illness 35%, operation 11%.
+- **Interface** (`css/app.css`, `js/shell.js`, `index.html`): grouped sidebar
+  (folds to icons, slides in on phones), a header on every page with the loaded
+  native, ascendant, Moon and running dasha, sections inside Chart & Analysis,
+  jump links on long pages, light and dark themes. `shell.js` holds no
+  astrology. All colours are variables at the top of `app.css`; the dark ones
+  apply on screen only, so printing is always light. `#statusMsg` is the
+  message shown at the bottom of every page: a text starting with a word such
+  as "Enter" or "Select" is treated as a problem and stays until closed. The
+  page name is kept in the address (`#/EventVerdict`). A new page needs a
+  `.tab-button` in a `.nav-group` and a matching `.tab-panel`.
 - **Career, education and travel** (`verdictEngine.js`): job, promotion, job
   change, job loss (a risk), business, education, higher education, competitive
   exams, travel abroad, settling abroad. Same caution as above: read from web

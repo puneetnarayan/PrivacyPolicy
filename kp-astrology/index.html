@@ -2,207 +2,97 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KP Astrology Analyzer</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 20px; max-width: 1100px; }
-  h1 { font-size: 1.4em; }
-  h2 { font-size: 1.1em; margin-top: 2em; border-bottom: 1px solid #ccc; padding-bottom: 4px; }
-  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 0.85em; }
-  th, td { border: 1px solid #ccc; padding: 4px 6px; text-align: left; }
-  input[type=text] { width: 90px; box-sizing: border-box; }
-  .maha-row, .antar-row { cursor: pointer; }
-  .maha-row:hover, .antar-row:hover { background: #f0f0f0; }
-  .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
-  #statusMsg { color: #555; font-style: italic; }
-  fieldset { margin-top: 10px; }
-  .cell-updated { background-color: #ccf5cc !important; }
-  .birth-input-pending { background-color: #ffd6d6; }
-  .birth-input-submitted { background-color: #ffc266; }
-  .birth-input-reset { background-color: #fff9b0 !important; }
-  .field-ok { background-color: #ccf5cc !important; }
-  .field-missing { background-color: #ffd6d6 !important; }
-  .rp-live-container { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
-  .rp-box { border: 2px solid #888; border-radius: 8px; padding: 12px 16px; min-width: 280px; flex: 1 1 320px; }
-  .rp-box h3 { margin-top: 0; }
-  .countdown-list { list-style: none; padding: 0; margin: 0; }
-  .countdown-list li { padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.1); }
-  .countdown-list li:last-child { border-bottom: none; }
-  .countdown { font-family: monospace; font-size: 1.1em; font-weight: bold; color: #a04000; }
-
-  /* Boxed display used for each results section, each with its own pastel color */
-  .output-box { border: 1px solid rgba(0,0,0,0.15); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
-  .output-box table { background: transparent; }
-  .pastel-blue      { background-color: #e3f2fd; }
-  .pastel-peach     { background-color: #ffe8d6; }
-  .pastel-lavender  { background-color: #f1e6ff; }
-  .pastel-mint      { background-color: #e0f7ec; }
-  .pastel-yellow    { background-color: #fff9db; }
-  .pastel-pink      { background-color: #ffe3ec; }
-  .pastel-aqua      { background-color: #e0fbfc; }
-  .pastel-green     { background-color: #eaf7e0; }
-  .pastel-orange    { background-color: #ffedd9; }
-  .pastel-cyan      { background-color: #dff7fb; }
-
-  /* Pastel buttons throughout the app */
-  button { background-color: #d9ecff; border: 1px solid #a9c6e8; border-radius: 6px; padding: 6px 14px; font-size: 0.9em; cursor: pointer; color: #2c3e50; }
-  button:hover { background-color: #c3e0ff; }
-  button:active { background-color: #aed1f7; }
-
-  /* Vimshottari Dasha (4 Levels) tab: clicking a lord opens its sub-period
-     table in the next column, side by side, so all opened levels stay
-     visible at once instead of replacing each other. */
-  .dasha-columns { display: flex; gap: 12px; align-items: flex-start; overflow-x: auto; }
-  .dasha-column { flex: 0 0 auto; min-width: 300px; }
-  .dasha-column table { border-collapse: collapse; width: 100%; }
-  .dasha-column th, .dasha-column td { border: 1px solid rgba(0,0,0,0.15); padding: 4px 8px; font-size: 0.85em; text-align: left; }
-  .dasha-lord-link { background: none; border: none; padding: 0; color: #1a4fa0; text-decoration: underline; cursor: pointer; font: inherit; }
-  .dasha-lord-link:hover { color: #0d2f66; }
-  .dasha-lord-link.active { font-weight: bold; color: #0d2f66; }
-  .dasha-column tr.dasha-row-selected { background-color: #fff9b0; }
-  .dasha-column tr.dasha-row-current { background-color: #ffb347; }
-  .dasha-column tr.dasha-row-current td { font-weight: bold; }
-
-  /* Tab strip for new features (existing single-page content stays in "Chart & Analysis") */
-  .tab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; border-bottom: 2px solid #ddd; padding-bottom: 8px; }
-  .tab-button { background-color: #f0e6ff; border: 1px solid #cbb8ee; border-radius: 6px 6px 0 0; padding: 8px 18px; font-size: 0.95em; cursor: pointer; color: #2c3e50; }
-  .tab-button:hover { background-color: #e4d3ff; }
-  .tab-button.active { background-color: #b98cf2; color: #fff; border-color: #9a6bd8; font-weight: bold; }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
-
-  .update-popup { position: fixed; bottom: 24px; right: 24px; width: 300px; background: #fff4e0; border: 2px solid #e8b95c; border-radius: 10px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); z-index: 1000; }
-  .update-popup.no-internet { background: #ffe6e6; border-color: #e88c8c; }
-  .update-popup h4 { margin: 0 0 8px 0; }
-  .update-popup .controls { margin: 10px 0 0 0; }
-  .update-popup progress { width: 100%; height: 16px; margin-top: 8px; }
-
-  .vedic-chart-grid { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 2px; width: 320px; height: 320px; border: 2px solid #555; }
-  .vedic-chart-cell { border: 1px solid #999; background: #fff; padding: 3px; font-size: 0.65em; overflow: hidden; }
-  .vedic-chart-cell .sign-name { font-weight: bold; display: block; }
-  .vedic-chart-cell .house-badge { color: #a04000; font-weight: bold; }
-  .vedic-chart-cell .lord-info { color: #666; font-size: 0.9em; display: block; }
-  .vedic-chart-svg text { font-size: 11px; }
-  .vedic-chart-container { display: flex; flex-wrap: wrap; gap: 24px; }
-
-  /* KP methodology tabs (Four-Step Theory, S.P. Khullar, K. Bhaskaran,
-     Naadi Significators): one card per planet, reusing the existing
-     output-box/pastel look rather than introducing a new visual style. */
-  .kp-methodology-cards { display: flex; flex-wrap: wrap; gap: 14px; }
-  .kp-planet-card { flex: 1 1 300px; min-width: 280px; }
-  .kp-planet-card h3 { margin: 0 0 8px; }
-  .kp-planet-card table { margin: 0; }
-  .kp-planet-card th { width: 32%; text-align: left; white-space: nowrap; }
-  .kp-retrograde { color: #c62828; font-weight: bold; }
-  .kp-notation { font-weight: normal; color: #555; font-size: 0.8em; }
-
-  /* Event Analysis: category-grouped event buttons, selected state, and
-     one collapsible <details> result card per selected event. */
-  .event-category-group { margin-bottom: 10px; }
-  .event-category-group h4 { margin: 6px 0 4px; }
-  .event-btn { margin: 2px; }
-  .event-btn.selected { background-color: #b98cf2; color: #fff; border-color: #9a6bd8; font-weight: bold; }
-  .event-result-card { margin: 10px 0; }
-  .event-result-card summary { cursor: pointer; font-weight: bold; padding: 6px 0; }
-
-  /* Profession & Career tab: percentage bar, pill tags, and signal cards —
-     reusing the app's existing pastel/output-box look, not a new style. */
-  .career-bar { display: flex; height: 26px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(0,0,0,0.15); margin: 8px 0; }
-  .career-bar-job { background-color: #7fb3e8; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.8em; font-weight: bold; }
-  .career-bar-business { background-color: #f0a860; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.8em; font-weight: bold; }
-  .career-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .career-pill { padding: 3px 10px; border-radius: 999px; font-size: 0.8em; font-weight: bold; border: 1px solid rgba(0,0,0,0.15); }
-  .career-pill-positive-active { background-color: #cdeccb; color: #205020; }
-  .career-pill-positive-inactive { background-color: #eee; color: #999; }
-  .career-pill-negative-active { background-color: #f8cccc; color: #7a1f1f; }
-  .career-pill-negative-inactive { background-color: #eee; color: #999; }
-  .career-signal { padding: 8px 12px; border-radius: 6px; margin: 6px 0; border-left: 4px solid #999; }
-  .career-signal-flagged { border-left-color: #c62828; background-color: #fdecea; }
-  .career-signal-ok { border-left-color: #2e7d32; background-color: #eaf7e0; }
-
-  /* Career Type Spectrum: 4 vertical bars sharing one baseline. */
-  .career-spectrum { display: flex; align-items: flex-end; gap: 18px; height: 120px; margin: 10px 0 4px; }
-  .career-spectrum-bar { display: flex; align-items: flex-end; height: 100%; width: 60px; background: rgba(0,0,0,0.06); border-radius: 4px; }
-  .career-spectrum-fill { width: 100%; background-color: #9b7fd4; border-radius: 4px 4px 0 0; display: flex; align-items: flex-start; justify-content: center; color: #fff; font-size: 0.75em; font-weight: bold; padding-top: 2px; }
-  .career-spectrum-label { text-align: center; width: 60px; font-size: 0.75em; margin-top: 4px; }
-
-  /* Caution / Hazy Blocks: distinct muted amber, dashed border, warning icon. */
-  .career-caution-tag { background-color: #fff3cd; color: #8a6d3b; border: 1px solid #f0c36d; border-radius: 4px; padding: 1px 6px; font-size: 0.8em; font-weight: bold; }
-  .career-caution-block { background-color: #fff8e6; border: 2px dashed #e0a800; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
-  .career-caution-block ul { margin: 4px 0; }
-
-  /* Event Verdict: one colour per grade, shared by the card and the notes on other tabs. */
-  .verdict-card { border: 1px solid rgba(0,0,0,0.15); border-left-width: 8px; border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
-  .verdict-grade { font-size: 1.4em; font-weight: bold; }
-  .verdict-note { border: 1px solid rgba(0,0,0,0.15); border-left-width: 6px; border-radius: 6px; padding: 6px 10px; }
-  .verdict-excellent { background-color: #d3efd3; border-left-color: #1b5e20; }
-  .verdict-good      { background-color: #eaf7e0; border-left-color: #558b2f; }
-  .verdict-average   { background-color: #fff9db; border-left-color: #b8860b; }
-  .verdict-bad       { background-color: #ffe5d0; border-left-color: #c75300; }
-  .verdict-worse     { background-color: #fbd5d5; border-left-color: #a31515; }
-  .client-sheet { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 20px 28px; max-width: 760px; line-height: 1.55; }
-  .client-sheet h3 { margin: 18px 0 4px; }
-  .client-sheet h4 { margin: 14px 0 2px; }
-  .client-sheet p { margin: 0 0 8px; }
-  #readingTopics { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 4px 16px; }
-  .link-button { background: none; border: 0; padding: 0; font: inherit; color: #1a4fa3; text-decoration: underline; cursor: pointer; }
-  .practitioner-only { border: 2px dashed #b8860b; border-radius: 8px; padding: 4px 16px 12px; margin-top: 20px; }
-  /* Printing from the Client Reading tab prints the client's page only. */
-  @media print {
-    body.print-reading > *:not(#tabClientReading), body.print-reading #tabClientReading > *:not(#clientReadingSheet) { display: none !important; }
-    body.print-reading .client-sheet { border: 0; padding: 0; max-width: none; }
-  }
-  .verdict-limits { background: #f4f4f4; border-radius: 6px; padding: 8px 12px; }
-  .muted { color: #666; font-size: 0.9em; }
-</style>
+<script>
+// Set the colours before anything is drawn, so a dark page never flashes white.
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('kpTheme'); } catch (e) {}
+  document.documentElement.dataset.theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<h1>KP Astrology Analyzer</h1>
-<a id="logoutLink" href="/logout" hidden style="float:right;">Log out</a>
-<p id="engineStatusBadge" style="font-size:0.8em;color:#666;">Loading calculation engine...</p>
+<svg hidden aria-hidden="true"><symbol id="i-chart" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .8 3.2 2.7 3.5 5.5"/></symbol><symbol id="i-diamond" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 3l18 18M21 3 3 21M12 3l9 9-9 9-9-9z"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol><symbol id="i-work" viewBox="0 0 24 24"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5h6v2.5M3 13h18"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.7h17M10 9.5V20"/></symbol><symbol id="i-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.2 1-1.2 1.9M12 16.7v.1"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9.5" ry="4.5" transform="rotate(-25 12 12)"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z"/></symbol><symbol id="i-steps" viewBox="0 0 24 24"><path d="M4 20v-4h4v-4h4V8h4V4h4"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 9 4.5-9 4.5L3 8zM3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C4 10 10 4.5 20 4c.5 10-5 16-14 15M5 19c2-5 5-8 9-10"/></symbol><symbol id="i-compare" viewBox="0 0 24 24"><path d="M12 3v18M4 7h5M4 12h5M4 17h5M15 7h5M15 12h5M15 17h5"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol><symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></symbol><symbol id="i-out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol></svg>
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <span class="nav-label">KP Astrology Analyzer</span>
+    <button class="icon-button" id="navCollapseBtn" title="Fold or unfold the menu" aria-label="Fold or unfold the menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  </div>
+  <nav aria-label="Main">
+    <div class="nav-group" data-group="Native">
+      <div class="nav-heading">Native</div>
+      <button class="tab-button active" id="tabBtnMain" data-tab="tabMain" title="Chart &amp; Analysis"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="nav-label">Chart &amp; Analysis</span></button>
+      <button class="tab-button" id="tabBtnSavedNatives" data-tab="tabSavedNatives" title="Saved Natives"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span class="nav-label">Saved Natives</span></button>
+      <button class="tab-button" id="tabBtnCharts" data-tab="tabCharts" title="Charts"><svg class="ico" aria-hidden="true"><use href="#i-diamond"/></svg><span class="nav-label">Charts</span></button>
+      <button class="tab-button" id="tabBtnDashaLevels" data-tab="tabDashaLevels" title="Vimshottari Dasha (4 Levels)"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><span class="nav-label">Vimshottari Dasha (4 Levels)</span></button>
+    </div>
+    <div class="nav-group" data-group="Predictions">
+      <div class="nav-heading">Predictions</div>
+      <button class="tab-button" id="tabBtnEventVerdict" data-tab="tabEventVerdict" title="Event Verdict"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="nav-label">Event Verdict</span></button>
+      <button class="tab-button" id="tabBtnClientReading" data-tab="tabClientReading" title="Client Reading"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg><span class="nav-label">Client Reading</span></button>
+      <button class="tab-button" id="tabBtnEventTiming" data-tab="tabEventTiming" title="Event Timing"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg><span class="nav-label">Event Timing</span></button>
+      <button class="tab-button" id="tabBtnEventAnalysis" data-tab="tabEventAnalysis" title="Event Analysis"><svg class="ico" aria-hidden="true"><use href="#i-list"/></svg><span class="nav-label">Event Analysis</span></button>
+      <button class="tab-button" id="tabBtnCareer" data-tab="tabCareer" title="Profession &amp; Career"><svg class="ico" aria-hidden="true"><use href="#i-work"/></svg><span class="nav-label">Profession &amp; Career</span></button>
+      <button class="tab-button" id="tabBtnEventPromise" data-tab="tabEventPromise" title="Auto Predicted Event Promise"><svg class="ico" aria-hidden="true"><use href="#i-table"/></svg><span class="nav-label">Auto Predicted Event Promise</span></button>
+    </div>
+    <div class="nav-group" data-group="Horary &amp; Transit">
+      <div class="nav-heading">Horary &amp; Transit</div>
+      <button class="tab-button" id="tabBtnHorary" data-tab="tabHorary" title="Horary Prediction"><svg class="ico" aria-hidden="true"><use href="#i-question"/></svg><span class="nav-label">Horary Prediction</span></button>
+      <button class="tab-button" id="tabBtnTransit" data-tab="tabTransit" title="Live Transit Table"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg><span class="nav-label">Live Transit Table</span></button>
+    </div>
+    <div class="nav-group" data-group="KP Methods">
+      <div class="nav-heading">KP Methods</div>
+      <button class="tab-button" id="tabBtnCuspalLinks" data-tab="tabCuspalLinks" title="Cuspal Interlinks"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><span class="nav-label">Cuspal Interlinks</span></button>
+      <button class="tab-button" id="tabBtnKpDefault" data-tab="tabKpDefault" title="KP Default"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span class="nav-label">KP Default</span></button>
+      <button class="tab-button" id="tabBtnFourStep" data-tab="tabFourStep" title="4-Step Theory"><svg class="ico" aria-hidden="true"><use href="#i-steps"/></svg><span class="nav-label">4-Step Theory</span></button>
+      <button class="tab-button" id="tabBtnKhullar" data-tab="tabKhullar" title="S.P. Khullar"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg><span class="nav-label">S.P. Khullar</span></button>
+      <button class="tab-button" id="tabBtnBhaskaran" data-tab="tabBhaskaran" title="K. Bhaskaran"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-label">K. Bhaskaran</span></button>
+      <button class="tab-button" id="tabBtnNaadi" data-tab="tabNaadi" title="Naadi Significators"><svg class="ico" aria-hidden="true"><use href="#i-leaf"/></svg><span class="nav-label">Naadi Significators</span></button>
+      <button class="tab-button" id="tabBtnComparativeAnalysis" data-tab="tabComparativeAnalysis" title="Comparative Analysis"><svg class="ico" aria-hidden="true"><use href="#i-compare"/></svg><span class="nav-label">Comparative Analysis</span></button>
+    </div>
+    <div class="nav-group" data-group="Tools">
+      <div class="nav-heading">Tools</div>
+      <button class="tab-button" id="tabBtnRectify" data-tab="tabRectify" title="Birth Time Rectification"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg><span class="nav-label">Birth Time Rectification</span></button>
+      <button class="tab-button" id="tabBtnSettings" data-tab="tabSettings" title="Settings"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span class="nav-label">Settings</span></button>
+    </div>
+  </nav>
+  <p id="engineStatusBadge" class="sidebar-foot nav-label">Loading calculation engine...</p>
+</aside>
+<div class="nav-backdrop" id="navBackdrop"></div>
 
-<div class="tab-strip">
-  <button class="tab-button active" id="tabBtnMain" data-tab="tabMain">Chart &amp; Analysis</button>
-  <button class="tab-button" id="tabBtnEventVerdict" data-tab="tabEventVerdict">Event Verdict</button>
-  <button class="tab-button" id="tabBtnClientReading" data-tab="tabClientReading">Client Reading</button>
-  <button class="tab-button" id="tabBtnTransit" data-tab="tabTransit">Live Transit Table</button>
-  <button class="tab-button" id="tabBtnRectify" data-tab="tabRectify">Birth Time Rectification</button>
-  <button class="tab-button" id="tabBtnEventTiming" data-tab="tabEventTiming">Event Timing</button>
-  <button class="tab-button" id="tabBtnCharts" data-tab="tabCharts">Charts</button>
-  <button class="tab-button" id="tabBtnHorary" data-tab="tabHorary">Horary Prediction</button>
-  <button class="tab-button" id="tabBtnEventPromise" data-tab="tabEventPromise">Auto Predicted Event Promise</button>
-  <button class="tab-button" id="tabBtnCuspalLinks" data-tab="tabCuspalLinks">Cuspal Interlinks</button>
-  <button class="tab-button" id="tabBtnKpDefault" data-tab="tabKpDefault">KP Default</button>
-  <button class="tab-button" id="tabBtnFourStep" data-tab="tabFourStep">4-Step Theory</button>
-  <button class="tab-button" id="tabBtnKhullar" data-tab="tabKhullar">S.P. Khullar</button>
-  <button class="tab-button" id="tabBtnBhaskaran" data-tab="tabBhaskaran">K. Bhaskaran</button>
-  <button class="tab-button" id="tabBtnNaadi" data-tab="tabNaadi">Naadi Significators</button>
-  <button class="tab-button" id="tabBtnEventAnalysis" data-tab="tabEventAnalysis">Event Analysis</button>
-  <button class="tab-button" id="tabBtnComparativeAnalysis" data-tab="tabComparativeAnalysis">Comparative Analysis</button>
-  <button class="tab-button" id="tabBtnCareer" data-tab="tabCareer">Profession &amp; Career</button>
-  <button class="tab-button" id="tabBtnDashaLevels" data-tab="tabDashaLevels">Vimshottari Dasha (4 Levels)</button>
-  <button class="tab-button" id="tabBtnSavedNatives" data-tab="tabSavedNatives">Saved Natives</button>
-  <button class="tab-button" id="tabBtnSettings" data-tab="tabSettings">Settings</button>
-</div>
-
+<div class="page">
+<header class="topbar" id="topbar">
+  <div class="topbar-row">
+    <button class="icon-button" id="navOpenBtn" aria-label="Open the menu"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <div class="page-heading"><span class="crumb" id="pageGroup">Native</span><h1 id="pageTitle">Chart &amp; Analysis</h1></div>
+    <button class="icon-button" id="themeBtn" title="Switch between light and dark" aria-label="Switch between light and dark"><svg class="ico" aria-hidden="true"><use href="#i-theme"/></svg></button>
+    <a id="logoutLink" class="icon-button" href="/logout" title="Log out" aria-label="Log out" hidden><svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>
+  </div>
+  <div class="native-bar" id="nativeBar"></div>
+  <nav class="jump-bar" id="jumpBar" aria-label="On this page" hidden></nav>
+</header>
+<main id="content" tabindex="-1">
 <div class="tab-panel active" id="tabMain">
-<p>Enter or upload your planetary/cuspal data below. All KP rules (significators, ruling planets, Vimshottari dasha) run entirely in your browser — no data leaves this page.</p>
-
-<div class="controls">
-  <button id="loadSampleBtn">Load Blank Template (9 planets / 12 cusps)</button>
-  <label>Upload data (Excel .xlsx, JSON, or CSV): <input type="file" id="uploadInput" accept=".xlsx,.json,.csv"></label>
-  <button id="generateFromUploadBtn" title="Load the selected file (or recompute the current Planets/Cusps tables) and run every applicable report in the app">Generate</button>
-  <button id="defaultValuesBtn">Default Values</button>
-  <button id="resetAllBtn">Reset All</button>
+<div class="subtabs" role="tablist" aria-label="Sections of Chart &amp; Analysis">
+  <button role="tab" class="subtab active" id="subtabBirth" aria-controls="subBirth" aria-selected="true" data-sub="subBirth">Birth Details</button>
+  <button role="tab" class="subtab" id="subtabPlanets" aria-controls="subPlanets" aria-selected="false" data-sub="subPlanets">Planets &amp; Cusps</button>
+  <button role="tab" class="subtab" id="subtabSignificators" aria-controls="subSignificators" aria-selected="false" data-sub="subSignificators">Significators</button>
+  <button role="tab" class="subtab" id="subtabDasha" aria-controls="subDasha" aria-selected="false" data-sub="subDasha">Dasha</button>
+  <button role="tab" class="subtab" id="subtabTopics" aria-controls="subTopics" aria-selected="false" data-sub="subTopics">Life Topics</button>
+  <button role="tab" class="subtab" id="subtabSnapshot" aria-controls="subSnapshot" aria-selected="false" data-sub="subSnapshot">Transit Snapshot</button>
+  <button role="tab" class="subtab" id="subtabLive" aria-controls="subLive" aria-selected="false" data-sub="subLive">Live Ruling Planets</button>
 </div>
-<p id="statusMsg"></p>
-
-<h2>Auto-Generate Full Chart from Birth Details (offline)</h2>
-<p>Give date/time/place of birth — this fills the entire Planets and Cusps tables below automatically (exact longitudes, sign, nakshatra, star/sub/sub-sub lord, house placement, retrograde, and Placidus cusps), entirely offline, and runs every other report in this app for the same data. Everything it fills in stays editable afterward — review it before relying on it.</p>
+<section class="subpanel active" id="subBirth" role="tabpanel" aria-labelledby="subtabBirth">
+<p class="lead">Enter the birth details and press Generate. Every page then uses this chart.</p>
 <fieldset>
   <label>Birth Date: <input type="date" id="birthLocalDate"></label>
-  <label>Birth Time (local clock time at birth place): <input type="time" id="birthLocalTime" step="60"></label><br><br>
+  <label>Birth Time (local clock time): <input type="time" id="birthLocalTime" step="60"></label>
   <label>Birth Latitude: <input type="text" id="birthLat" placeholder="e.g. 28.6139"></label>
-  <label>Birth Longitude: <input type="text" id="birthLon" placeholder="e.g. 77.2090"></label><br><br>
+  <label>Birth Longitude: <input type="text" id="birthLon" placeholder="e.g. 77.2090"></label>
   <label>Timezone mode:
     <select id="timezoneMode">
       <option value="iana">Time zone name</option>
@@ -210,11 +100,33 @@
     </select>
   </label>
   <label id="ianaZoneLabel">Time zone: <select id="ianaZone"></select></label>
-  <label id="utcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="utcOffset" placeholder="+5:30"></label><br><br>
-  <button id="generateChartBtn">Generate Full Chart (Offline)</button>
+  <label id="utcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="utcOffset" placeholder="+5:30"></label>
 </fieldset>
-<div id="autoChartOutput" class="output-box pastel-peach"></div>
-
+<div class="controls">
+  <button id="generateChartBtn" class="primary">Generate Full Chart (Offline)</button>
+  <button id="defaultValuesBtn">Default Values</button>
+  <button id="resetAllBtn" class="danger">Reset All</button>
+</div>
+<div id="chartSummary"></div>
+<details class="card-details"><summary>Other ways to enter a chart: upload a file, or start from a blank table</summary>
+<p>Upload an Excel, JSON or CSV file, or open a blank template and type the values in Planets &amp; Cusps.</p>
+<div class="controls">
+  <label>Upload data (Excel .xlsx, JSON, or CSV): <input type="file" id="uploadInput" accept=".xlsx,.json,.csv"></label>
+  <button id="generateFromUploadBtn" title="Load the selected file (or recompute the current Planets/Cusps tables) and run every applicable report in the app">Generate</button>
+  <button id="loadSampleBtn">Load Blank Template (9 planets / 12 cusps)</button>
+</div>
+</details>
+<details class="card-details"><summary>About this page, and how the chart is calculated</summary>
+<p>Give date/time/place of birth — this fills the entire Planets &amp; Cusps tables automatically (exact longitudes, sign, nakshatra, star/sub/sub-sub lord, house placement, retrograde, and Placidus cusps), entirely offline, and runs every other report in this app for the same data. Everything it fills in stays editable afterward — review it before relying on it. All KP rules run entirely in your browser. No data leaves this page.</p>
+<div id="autoChartOutput"></div>
+</details>
+</section>
+<section class="subpanel" id="subPlanets" role="tabpanel" aria-labelledby="subtabPlanets">
+<p class="lead">Check or edit the chart data. After any edit, press Compute KP Analysis.</p>
+<div class="controls">
+  <button id="computeBtn" class="primary">Compute KP Analysis</button>
+</div>
+<p id="settingsUsedBadge" class="muted"></p>
 <h2>Planets</h2>
 <div class="controls"><button id="addPlanetRowBtn">+ Add Planet Row</button></div>
 <div id="planetTable"></div>
@@ -226,58 +138,35 @@
 <h2>Dasha &amp; Ruling Planet Inputs</h2>
 <fieldset>
   <label>Moon Longitude (0-360°): <input type="text" id="moonLongitude" placeholder="e.g. 123.45"></label>
-  <span id="moonLongitudeDms" style="font-size:0.85em;color:#666;"></span><br><br>
-  <label>Birth Date/Time (UTC): <input type="datetime-local" id="birthDateTime"></label><br><br>
+  <span id="moonLongitudeDms" class="muted"></span>
+  <label>Birth Date/Time (UTC): <input type="datetime-local" id="birthDateTime"></label>
   <label>Ruling Planets Moment (defaults to now): <input type="datetime-local" id="rpMoment"></label>
 </fieldset>
 
 <h2>Ephemeris (offline, no internet used)</h2>
-<p>If you already have cusps from elsewhere and just want exact planet longitudes filled in (instead of a full auto-generated chart above), use this. Enables combustion, conjunction, and aspect checks below.</p>
+<p>If you already have cusps from elsewhere and just want exact planet longitudes filled in (instead of a full auto-generated chart), use this. Enables the combustion, conjunction and aspect checks under Significators.</p>
 <fieldset>
   <button id="computeEphemerisBtn">Compute Exact Longitudes from Birth Date/Time (UTC) Above</button>
 </fieldset>
 <div id="ephemerisOutput" class="output-box pastel-blue"></div>
-
-<h2>Planetary Relations (Combustion / Conjunction / Aspect)</h2>
-<p>Requires exact longitudes above (or typed manually into the Planets table's Longitude column).</p>
-<div id="planetaryRelationsOutput" class="output-box pastel-lavender"></div>
-
-<h2>Transit Snapshot</h2>
-<p>Exact planetary positions (and whole-sign aspects) for any date — offline ephemeris, no internet used. Use alongside the running dasha lord to judge event timing.</p>
-<div class="controls">
-  <label>Date/Time to check: <input type="datetime-local" id="transitMoment"></label>
-  <button id="computeTransitBtn">Compute Transit Snapshot</button>
-</div>
-<div id="transitOutput" class="output-box pastel-mint"></div>
-
-<div class="controls">
-  <button id="computeBtn">Compute KP Analysis</button>
-</div>
-<p id="settingsUsedBadge" style="font-size:0.8em;color:#666;"></p>
+</section>
+<section class="subpanel" id="subSignificators" role="tabpanel" aria-labelledby="subtabSignificators">
+<h2>Significators</h2>
+<div id="significatorsOutput" class="output-box pastel-yellow"></div>
 
 <h2>Ruling Planets</h2>
 <div id="rulingPlanetsOutput" class="output-box pastel-pink"></div>
 
-<h2>Significators</h2>
-<div id="significatorsOutput" class="output-box pastel-yellow"></div>
-
+<h2>Planetary Relations (Combustion / Conjunction / Aspect)</h2>
+<p>Requires exact longitudes (or typed manually into the Planets table's Longitude column).</p>
+<div id="planetaryRelationsOutput" class="output-box pastel-lavender"></div>
+</section>
+<section class="subpanel" id="subDasha" role="tabpanel" aria-labelledby="subtabDasha">
 <h2>Vimshottari Dasha</h2>
 <p><em>Click a Mahadasha row to see Antardashas; click an Antardasha row to see Pratyantardashas.</em></p>
 <div id="dashaOutput" class="output-box pastel-aqua"></div>
-
-<h2>Live Ruling Planets (Astrologer's Location)</h2>
-<p>For a horary/prashna consultation: enter where the astrologer is sitting right now, and the Ruling Planets for this exact moment are computed continuously — Ascendant and Moon sign/star/sub/sub-sub lord, and day lord — entirely offline. The side box shows a live countdown to each upcoming change. This same Astrologer's Location also fills the Horary Prediction tab's judgment place — it is completely independent of the Native/Birth Location above; changing one never changes the other.</p>
-<fieldset>
-  <label>Astrologer Latitude: <input type="text" id="astroLat" value="15.170375" placeholder="e.g. 28.6139"></label>
-  <label>Astrologer Longitude: <input type="text" id="astroLon" value="76.633721" placeholder="e.g. 77.2090"></label><br><br>
-  <button id="startLiveRpBtn">Start Live Ruling Planets Display</button>
-</fieldset>
-<div id="liveRpLogicOutput"></div>
-<div class="rp-live-container">
-  <div class="rp-box pastel-orange" id="liveRpBox"><p>Enter latitude/longitude above and click Start.</p></div>
-  <div class="rp-box pastel-cyan" id="upcomingChangesBox"></div>
-</div>
-
+</section>
+<section class="subpanel" id="subTopics" role="tabpanel" aria-labelledby="subtabTopics">
 <h2>Life Topic Promise Analysis</h2>
 <p>Marriage, education, wealth, job, and house/property — significator-connection logic, per topic.</p>
 <div class="controls">
@@ -285,121 +174,105 @@
   <button id="exportLifeTopicsBtn">Export Life Topics Report (Excel)</button>
 </div>
 <div id="lifeTopicsOutput"></div>
+</section>
+<section class="subpanel" id="subSnapshot" role="tabpanel" aria-labelledby="subtabSnapshot">
+<h2>Transit Snapshot</h2>
+<p>Exact planetary positions (and whole-sign aspects) for any date — offline ephemeris, no internet used. Use alongside the running dasha lord to judge event timing.</p>
+<div class="controls">
+  <label>Date/Time to check: <input type="datetime-local" id="transitMoment"></label>
+  <button id="computeTransitBtn">Compute Transit Snapshot</button>
 </div>
-
-<div class="tab-panel" id="tabTransit">
-<h2>Live Transit Table</h2>
-<p>All 9 planets' current sidereal position for a given location, refreshing continuously, entirely offline — sign, nakshatra, star/sub/sub-sub lord, and house. The side panel counts down to each planet's next sign/nakshatra/sub-lord change.</p>
+<div id="transitOutput" class="output-box pastel-mint"></div>
+</section>
+<section class="subpanel" id="subLive" role="tabpanel" aria-labelledby="subtabLive">
+<h2>Live Ruling Planets (Astrologer's Location)</h2>
+<p>For a horary/prashna consultation: enter where the astrologer is sitting right now, and the Ruling Planets for this exact moment are computed continuously — Ascendant and Moon sign/star/sub/sub-sub lord, and day lord — entirely offline. The side box shows a live countdown to each upcoming change. This same Astrologer's Location also fills the Horary Prediction tab's judgment place — it is completely independent of the Native/Birth Location above; changing one never changes the other.</p>
 <fieldset>
-  <label>Latitude: <input type="text" id="transitLat" value="15.170375" placeholder="e.g. 28.6139"></label>
-  <label>Longitude: <input type="text" id="transitLon" value="76.633721" placeholder="e.g. 77.2090"></label><br><br>
-  <button id="startDynamicTransitBtn">Start / Restart Live Transit Table</button>
+  <label>Astrologer Latitude: <input type="text" id="astroLat" value="15.170375" placeholder="e.g. 28.6139"></label>
+  <label>Astrologer Longitude: <input type="text" id="astroLon" value="76.633721" placeholder="e.g. 77.2090"></label>
+  <button id="startLiveRpBtn">Start Live Ruling Planets Display</button>
 </fieldset>
-<div id="dynamicTransitLogicOutput"></div>
-<div id="dynamicTransitTableBox" class="output-box pastel-blue">
-  <p>Enter latitude/longitude above and click Start.</p>
-</div>
+<div id="liveRpLogicOutput"></div>
 <div class="rp-live-container">
-  <div class="rp-box pastel-peach" id="dynamicTransitCountdownBox"></div>
+  <div class="rp-box pastel-orange" id="liveRpBox"><p>Enter latitude/longitude above and click Start.</p></div>
+  <div class="rp-box pastel-cyan" id="upcomingChangesBox"></div>
 </div>
+</section>
 </div>
 
-<div class="tab-panel" id="tabRectify">
-<h2>Birth Time Rectification</h2>
-<p>Standard KP method: for known real-life events, check whether the running Mahadasha/Antardasha/Pratyantardasha lords on the event's actual date are significators of that event's houses — across a range of candidate birth times, ranked by best fit. Entirely offline.</p>
-<div id="rectifyLogicOutput"></div>
+<div class="tab-panel" id="tabSavedNatives">
+<p class="lead">Save birth details to a CSV file on your computer, and load them back with one click.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Save the currently entered birth details (Chart &amp; Analysis tab) alongside a name and other identity fields to a CSV file for later review — and load any saved native back in with one click, which repopulates the birth fields and regenerates the full chart immediately. Search across every field below. This is local file storage (a plain CSV file you choose), not a server — back it up yourself like any other personal file.</p></details>
+<div id="savedNativesLogicOutput"></div>
+</div>
 
 <fieldset>
-  <legend>Approximate Birth Details</legend>
-  <label>Approx. Birth Date: <input type="date" id="rectifyDate"></label>
-  <label>Approx. Birth Time (local): <input type="time" id="rectifyTime" step="60"></label><br><br>
-  <label>Latitude: <input type="text" id="rectifyLat" placeholder="e.g. 28.6139"></label>
-  <label>Longitude: <input type="text" id="rectifyLon" placeholder="e.g. 77.2090"></label><br><br>
+  <legend>CSV File</legend>
+  <div class="controls">
+    <button id="savedNativesConnectBtn">Browse / Connect CSV File</button>
+    <input type="file" id="savedNativesFileInput" accept=".csv" style="display:none;">
+    <button id="savedNativesNewFileBtn">Start a New (Empty) CSV</button>
+  </div>
+  <p id="savedNativesStatus" class="muted">No CSV file connected yet.</p>
+</fieldset>
+
+<fieldset>
+  <legend>Save / Add Native</legend>
+  <label>Name: <input type="text" id="nativeName" placeholder="e.g. Jane Doe"></label>
+  <label>Sex:
+    <select id="nativeSex">
+      <option value="">(unspecified)</option>
+      <option value="Female">Female</option>
+      <option value="Male">Male</option>
+      <option value="Other">Other</option>
+    </select>
+  </label>
+  <label>Location: <input type="text" id="nativeLocation" placeholder="e.g. Hospital / area name"></label>
+  <label>City: <input type="text" id="nativeCity"></label>
+  <label>State: <input type="text" id="nativeState"></label>
+  <label>Country: <input type="text" id="nativeCountry"></label>
+
+  <label>Birth Date: <input type="date" id="nativeBirthDate"></label>
+  <label>Birth Time (local clock time): <input type="time" id="nativeBirthTime" step="60"></label>
+  <label>Latitude: <input type="text" id="nativeLat" placeholder="e.g. 28.6139"></label>
+  <label>Longitude: <input type="text" id="nativeLon" placeholder="e.g. 77.2090"></label>
   <label>Timezone mode:
-    <select id="rectifyTzMode">
+    <select id="nativeTzMode">
       <option value="iana">Time zone name</option>
       <option value="offset">UTC offset</option>
     </select>
   </label>
-  <label id="rectifyIanaZoneLabel">Time zone: <select id="rectifyIanaZone"></select></label>
-  <label id="rectifyUtcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="rectifyUtcOffset" placeholder="+5:30"></label><br><br>
-  <label>Search window (± minutes): <input type="number" id="rectifyWindow" value="30" min="1" max="720"></label>
-  <label>Step (minutes): <input type="number" id="rectifyStep" value="2" min="1" max="60"></label>
+  <label id="nativeIanaZoneLabel">Time zone: <select id="nativeIanaZone"></select></label>
+  <label id="nativeUtcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="nativeUtcOffset" placeholder="+5:30"></label>
+
+  <label class="wide">Notes: <input type="text" id="nativeNotes" placeholder="Any additional notes"></label>
+  <div class="controls">
+    <button id="copyFromChartBtn" title="Fill the fields above with the Chart & Analysis tab's current birth details">Copy from Chart &amp; Analysis tab</button>
+    <button id="saveNativeBtn" class="primary">Save to CSV</button>
+  </div>
 </fieldset>
 
 <fieldset>
-  <legend>Known Life Events</legend>
-  <div id="rectifyEventsTable"></div>
-  <div class="controls"><button id="addRectifyEventBtn">+ Add Event</button></div>
+  <legend>Search &amp; Load</legend>
+  <label class="wide">Search: <input type="text" id="savedNativesSearch" placeholder="Search name, city, notes, ..."></label>
 </fieldset>
-
-<div class="controls">
-  <button id="runRectifyBtn">Run Rectification</button>
-</div>
-<div id="rectifyOutput" class="output-box pastel-lavender"></div>
-</div>
-
-<div class="tab-panel" id="tabEventTiming">
-<h2>Event Timing &amp; Fructification</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab) — significators, cusps, and Vimshottari dasha, unchanged — plus transiting planet positions to search for when a promised event is most likely to fructify. Entirely offline. This is a screening tool, not a guarantee: it reports an <strong>Astrological Activation Score</strong>, never a probability of the event occurring.</p>
-<div id="eventTimingLogicOutput"></div>
+<div id="savedNativesTable"></div>
 
 <fieldset>
-  <legend>Event &amp; Search Setup</legend>
-  <label>Event: <select id="eventTimingSelect"></select></label><br><br>
-  <label>Search horizon:
-    <select id="eventTimingHorizon">
-      <option value="1">1 year</option>
-      <option value="2">2 years</option>
-      <option value="3" selected>3 years</option>
-      <option value="5">5 years</option>
-      <option value="10">10 years</option>
-      <option value="20">20 years</option>
-      <option value="custom">Custom</option>
-    </select>
-  </label>
-  <label id="eventTimingCustomYearsLabel" hidden>Custom years: <input type="number" id="eventTimingCustomYears" value="3" min="1" max="50"></label><br><br>
-  <label>Search start date: <input type="date" id="eventTimingStartDate"></label><br><br>
-  <label>Window threshold (min score to count as a "window"):
-    <select id="eventTimingWindowThreshold">
-      <option value="50">50 — Possible</option>
-      <option value="65" selected>65 — Favourable</option>
-      <option value="80">80 — Strong</option>
-      <option value="90">90 — Peak Window</option>
-    </select>
-  </label><br><br>
-  <label>Months to drill into (top N by score): <input type="number" id="eventTimingTopMonths" value="5" min="1" max="20"></label>
+  <legend>Old vs New Rules</legend>
+  <p>Shows how each saved native's reading changed when the significator rule and ayanamsa were corrected. With no CSV connected, it compares the birth details in Chart &amp; Analysis.</p>
+  <button id="compareRulesBtn">Compare Old vs New Rules</button>
 </fieldset>
-
-<fieldset>
-  <legend>Ruling Planets Filter (optional)</legend>
-  <label><input type="checkbox" id="eventTimingShowRp"> Show Ruling Planets (cast for the search start date, at the birth location)</label>
-  <p style="font-size:0.85em;color:#666;margin:4px 0 0;">The Event Promise box below is always shown BOTH without and with this filter, side by side, regardless of this checkbox — it only controls whether the underlying Ruling Planets list itself is displayed.</p>
-</fieldset>
-
-<div class="controls">
-  <button id="runEventTimingBtn">Find Timing</button>
-</div>
-<div id="eventTimingRpBox" class="output-box pastel-pink" hidden></div>
-<div id="eventTimingPromiseBox" class="output-box pastel-yellow"></div>
-<div id="eventTimingLongevityBox" class="output-box pastel-lavender" hidden></div>
-<div id="eventTimingWindowsBox" class="output-box pastel-peach"></div>
-
-<div class="rp-live-container">
-  <div class="rp-box pastel-blue" id="eventTimingYearsBox"></div>
-  <div class="rp-box pastel-mint" id="eventTimingMonthsBox"></div>
-</div>
-<div class="rp-live-container">
-  <div class="rp-box pastel-lavender" id="eventTimingDaysBox"></div>
-  <div class="rp-box pastel-aqua" id="eventTimingHoursBox"></div>
-</div>
-<div id="eventTimingDetailBox" class="output-box pastel-green"></div>
+<div id="rulesComparisonOutput"></div>
 </div>
 
 <div class="tab-panel" id="tabCharts">
-<h2>D1, D9 &amp; KP Charts</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab) — no new calculation, just a visual layout of the same signs, houses, and cuspal lords already computed there.</p>
+<p class="lead">D1, D9 and KP charts for the loaded native.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab) — no new calculation, just a visual layout of the same signs, houses, and cuspal lords already computed there.</p></details>
 <div id="vedicChartsLogicOutput"></div>
+</div>
 <fieldset>
   <legend>Layout</legend>
   <label><input type="radio" name="chartStyle" value="south"> South Indian (fixed sign grid)</label>
@@ -422,24 +295,210 @@
 </div>
 </div>
 
+<div class="tab-panel" id="tabDashaLevels">
+<p class="lead">All four dasha levels. The current period is orange. Click any row to open it.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Read-only display of the Vimshottari dasha for the currently loaded birth data (from the Chart &amp; Analysis tab — whether entered manually, auto-generated from birth details, or loaded from an uploaded file) — Mahadasha, Antardasha, Pratyantardasha, and Sookshmadasha. Click a period to expand its sub-periods. This tab does not compute or affect anything else; click Refresh after changing the birth data.</p></details>
+
+</div>
+<div class="controls">
+  <button id="refreshDashaLevelsBtn">Refresh</button>
+</div>
+<div id="dashaLevelsOutput" class="output-box pastel-aqua"></div>
+</div>
+
+<div class="tab-panel" id="tabEventVerdict">
+<p class="lead">Is the event promised, how strongly, and when? Click an event for the reasons and dates.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. For bad events (loss, illness, operation, job loss) the answer is a risk, and a high score means well protected. Uses the chart loaded in Chart &amp; Analysis.</p></details>
+<div id="eventVerdictLogicOutput"></div>
+</div>
+<div id="verdictOverviewOutput"></div>
+<div class="controls" id="verdictControls">
+  <label>Event: <select id="eventVerdictSelect"></select></label>
+  <label>Birth time could be wrong by:
+    <select id="birthTimeRange">
+      <option value="1">1 minute</option>
+      <option value="2">2 minutes</option>
+      <option value="5" selected>5 minutes</option>
+      <option value="10">10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="30">30 minutes</option>
+    </select>
+  </label>
+  <label>Dates from: <input type="date" id="verdictFromDate"></label>
+  <label>Look ahead:
+    <select id="verdictYears">
+      <option value="5">5 years</option>
+      <option value="10" selected>10 years</option>
+      <option value="20">20 years</option>
+      <option value="40">40 years</option>
+    </select>
+  </label>
+  <label>Actual date, if known (tests the app): <input type="date" id="verdictKnownDate"></label>
+</div>
+<div id="eventVerdictOutput"></div>
+<div id="birthTimeCheckOutput"></div>
+<div id="verdictTimingOutput"></div>
+</div>
+
+<div class="tab-panel" id="tabClientReading">
+<p class="lead">A plain-language reading to give to the client. Choose the topics, then copy or print it.</p>
+<div class="help">
+<details><summary>About this page</summary><p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. Choose the topics to include. Only marriage, children, home and money are on at first.</p></details>
+<div id="clientReadingLogicOutput"></div>
+</div>
+<div class="controls">
+  <label><input type="radio" name="readingMode" value="full" checked> Full truth</label>
+  <label><input type="radio" name="readingMode" value="mellow"> Mellowed</label>
+  <label>Client name: <input type="text" id="readingName" placeholder="optional"></label>
+  <label>Birth time could be wrong by: <select id="readingTimeRange"></select></label>
+  <label><input type="checkbox" id="readingDates"> Include dates (unproven)</label>
+</div>
+<fieldset id="readingTopics"><legend>Topics to include</legend></fieldset>
+<div class="controls">
+  <button id="copyReadingBtn">Copy text</button>
+  <button id="printReadingBtn" class="primary">Print or save as PDF</button>
+  <span id="readingStatus" class="muted" role="status"></span>
+</div>
+<div id="clientReadingSheet" class="client-sheet"></div>
+<div id="clientReadingNotes"></div>
+</div>
+
+<div class="tab-panel" id="tabEventTiming">
+<p class="lead">Search the loaded chart for the periods when an event is most likely.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab) — significators, cusps, and Vimshottari dasha, unchanged — plus transiting planet positions to search for when a promised event is most likely to fructify. Entirely offline. This is a screening tool, not a guarantee: it reports an <strong>Astrological Activation Score</strong>, never a probability of the event occurring.</p></details>
+<div id="eventTimingLogicOutput"></div>
+</div>
+
+<fieldset>
+  <legend>Event &amp; Search Setup</legend>
+  <label>Event: <select id="eventTimingSelect"></select></label>
+  <label>Search horizon:
+    <select id="eventTimingHorizon">
+      <option value="1">1 year</option>
+      <option value="2">2 years</option>
+      <option value="3" selected>3 years</option>
+      <option value="5">5 years</option>
+      <option value="10">10 years</option>
+      <option value="20">20 years</option>
+      <option value="custom">Custom</option>
+    </select>
+  </label>
+  <label id="eventTimingCustomYearsLabel" hidden>Custom years: <input type="number" id="eventTimingCustomYears" value="3" min="1" max="50"></label>
+  <label>Search start date: <input type="date" id="eventTimingStartDate"></label>
+  <label>Window threshold (min score to count as a "window"):
+    <select id="eventTimingWindowThreshold">
+      <option value="50">50 — Possible</option>
+      <option value="65" selected>65 — Favourable</option>
+      <option value="80">80 — Strong</option>
+      <option value="90">90 — Peak Window</option>
+    </select>
+  </label>
+  <label>Months to drill into (top N by score): <input type="number" id="eventTimingTopMonths" value="5" min="1" max="20"></label>
+</fieldset>
+
+<fieldset>
+  <legend>Ruling Planets Filter (optional)</legend>
+  <label><input type="checkbox" id="eventTimingShowRp"> Show Ruling Planets (cast for the search start date, at the birth location)</label>
+  <p class="muted">The Event Promise box below is always shown BOTH without and with this filter, side by side, regardless of this checkbox — it only controls whether the underlying Ruling Planets list itself is displayed.</p>
+</fieldset>
+
+<div class="controls">
+  <button id="runEventTimingBtn" class="primary">Find Timing</button>
+</div>
+<div id="eventTimingRpBox" class="output-box pastel-pink" hidden></div>
+<div id="eventTimingPromiseBox" class="output-box pastel-yellow"></div>
+<div id="eventTimingLongevityBox" class="output-box pastel-lavender" hidden></div>
+<div id="eventTimingWindowsBox" class="output-box pastel-peach"></div>
+
+<div class="rp-live-container">
+  <div class="rp-box pastel-blue" id="eventTimingYearsBox"></div>
+  <div class="rp-box pastel-mint" id="eventTimingMonthsBox"></div>
+</div>
+<div class="rp-live-container">
+  <div class="rp-box pastel-lavender" id="eventTimingDaysBox"></div>
+  <div class="rp-box pastel-aqua" id="eventTimingHoursBox"></div>
+</div>
+<div id="eventTimingDetailBox" class="output-box pastel-green"></div>
+</div>
+
+<div class="tab-panel" id="tabEventAnalysis">
+<p class="lead">Choose one or more events. Each gets its own result card.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Click one or more event buttons below — each gets its own independent result card (Event Promise, relevant houses/cusps, Four-Step chain, current Dasha/Transit support, a plain-language Final Judgement, and future Timing Windows with the native's age at each window). Clicking a selected event again removes only that card.</p></details>
+<div id="eventAnalysisLogicOutput"></div>
+</div>
+<fieldset>
+  <legend>Search Horizon (for Timing Windows)</legend>
+  <label>Search next:
+    <select id="eventAnalysisHorizon">
+      <option value="1">1 year</option>
+      <option value="3" selected>3 years</option>
+      <option value="5">5 years</option>
+      <option value="10">10 years</option>
+      <option value="20">20 years</option>
+    </select>
+  </label>
+</fieldset>
+<div class="controls">
+  <button id="eventAnalysisSelectAllBtn">Select All</button>
+  <button id="eventAnalysisClearAllBtn">Clear All</button>
+</div>
+<div id="eventAnalysisButtons"></div>
+<div id="eventAnalysisResults"></div>
+</div>
+
+<div class="tab-panel" id="tabCareer">
+<p class="lead">Job or business, career type and warning signs, blended with the current dasha.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Job vs. Business suitability — now dynamically blended with the CURRENT Dasha/Bhukti period — from the 10th/6th/7th cusp Sub Lord chains, a 4-way Career Type Spectrum (Corporate/Enterprise/Freelance/Equity), interview/scheduling/payment-risk/foreign-offsite signal checks, a Confidence &amp; Caution scoring system flagging any hazy or conflicting output, and a secondary/optional Vastu workspace-direction guide. This is one specific, documented rule set — see the logic notes below — not settled classical doctrine, and is kept separate from the KP Default/Four-Step/Khullar/Bhaskaran/Naadi tabs' own significator logic.</p></details>
+<div id="careerLogicOutput"></div>
+</div>
+<div class="controls"><button id="refreshCareerBtn">Refresh</button></div>
+<div id="careerOutput"></div>
+</div>
+
+<div class="tab-panel" id="tabEventPromise">
+<p class="lead">House-by-house check of whether an event is promised.</p>
+<div class="help">
+<details><summary>About this page</summary><p>A per-house breakdown of the same Event Promise check used in the Event Timing and Horary Prediction tabs, laid out row-by-row (one row per relevant cusp, plus the Moon) — modeled after a reference KP software's Event Analysis screen. Always shown for the CURRENTLY LOADED natal chart (Chart &amp; Analysis tab); the Horary chart's version appears below it ONLY after you have pressed "Analyze Horary" in the Horary Prediction tab at least once — the tab's pre-filled default horary number is never used here on its own.</p></details>
+<div id="eventPromiseLogicOutput"></div>
+</div>
+
+<fieldset>
+  <legend>Query</legend>
+  <label>Event: <select id="eventPromiseSelect"></select></label>
+</fieldset>
+<div class="controls">
+  <button id="runEventPromiseBtn" class="primary">Analyze Event Promise</button>
+</div>
+
+<div id="eventPromiseNatalBox" class="output-box pastel-yellow"></div>
+<div id="eventPromiseHoraryBox" class="output-box pastel-peach" hidden></div>
+</div>
+
 <div class="tab-panel" id="tabHorary">
-<h2>Horary Prediction (KP Horary Numbers)</h2>
-<p>Give a horary number (1-243 currently supported — see the logic notes below), a query topic, and the moment/place of judgment. This does NOT use the currently loaded birth chart — it casts a separate Horary chart from the number itself, entirely offline.</p>
+<p class="lead">Answer one question from a horary number. This does not use the birth chart.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Give a horary number (1-243 currently supported — see the logic notes below), a query topic, and the moment/place of judgment. This does NOT use the currently loaded birth chart — it casts a separate Horary chart from the number itself, entirely offline.</p></details>
 <div id="horaryLogicOutput"></div>
+</div>
 
 <fieldset>
   <legend>Horary Number &amp; Query</legend>
   <label>Horary Number (1-243): <input type="number" id="horaryNumberInput" min="1" max="243" value="169"></label>
-  <span id="horaryNumberPreview" style="margin-left:10px;color:#555;font-size:0.9em;"></span><br><br>
+  <span id="horaryNumberPreview" class="muted"></span>
   <label>Query: <select id="horaryEventSelect"></select></label>
 </fieldset>
 
 <fieldset>
   <legend>Moment &amp; Place of Judgment</legend>
   <label>Judgment Date: <input type="date" id="horaryJudgmentDate"></label>
-  <label>Judgment Time (local clock time): <input type="time" id="horaryJudgmentTime" step="60"></label><br><br>
+  <label>Judgment Time (local): <input type="time" id="horaryJudgmentTime" step="60"></label>
   <label>Latitude: <input type="text" id="horaryLat" placeholder="e.g. 28.6139"></label>
-  <label>Longitude: <input type="text" id="horaryLon" placeholder="e.g. 77.2090"></label><br><br>
+  <label>Longitude: <input type="text" id="horaryLon" placeholder="e.g. 77.2090"></label>
   <label>Timezone mode:
     <select id="horaryTimezoneMode">
       <option value="offset" selected>UTC offset</option>
@@ -453,11 +512,11 @@
 <fieldset>
   <legend>Ruling Planets Filter (optional)</legend>
   <label><input type="checkbox" id="horaryShowRp"> Show Ruling Planets for this judgment moment</label>
-  <p style="font-size:0.85em;color:#666;margin:4px 0 0;">Every reading below is always shown BOTH without and with this filter, side by side, regardless of this checkbox — it only controls whether the underlying Ruling Planets list itself is displayed.</p>
+  <p class="muted">Every reading below is always shown BOTH without and with this filter, side by side, regardless of this checkbox — it only controls whether the underlying Ruling Planets list itself is displayed.</p>
 </fieldset>
 
 <div class="controls">
-  <button id="runHoraryBtn">Analyze Horary</button>
+  <button id="runHoraryBtn" class="primary">Analyze Horary</button>
 </div>
 
 <div id="horaryRpBox" class="output-box pastel-pink" hidden></div>
@@ -470,27 +529,32 @@
 </div>
 </div>
 
-<div class="tab-panel" id="tabEventPromise">
-<h2>Auto Predicted Event Promise</h2>
-<p>A per-house breakdown of the same Event Promise check used in the Event Timing and Horary Prediction tabs, laid out row-by-row (one row per relevant cusp, plus the Moon) — modeled after a reference KP software's Event Analysis screen. Always shown for the CURRENTLY LOADED natal chart (Chart &amp; Analysis tab); the Horary chart's version appears below it ONLY after you have pressed "Analyze Horary" in the Horary Prediction tab at least once — the tab's pre-filled default horary number is never used here on its own.</p>
-<div id="eventPromiseLogicOutput"></div>
+<div class="tab-panel" id="tabTransit">
+<p class="lead">Where all 9 planets are right now, for any location. Updates by itself.</p>
+<div class="help">
+<details><summary>About this page</summary><p>All 9 planets' current sidereal position for a given location, refreshing continuously, entirely offline — sign, nakshatra, star/sub/sub-sub lord, and house. The side panel counts down to each planet's next sign/nakshatra/sub-lord change.</p></details>
 
-<fieldset>
-  <legend>Query</legend>
-  <label>Event: <select id="eventPromiseSelect"></select></label>
-</fieldset>
-<div class="controls">
-  <button id="runEventPromiseBtn">Analyze Event Promise</button>
 </div>
-
-<div id="eventPromiseNatalBox" class="output-box pastel-yellow"></div>
-<div id="eventPromiseHoraryBox" class="output-box pastel-peach" hidden></div>
+<fieldset>
+  <label>Latitude: <input type="text" id="transitLat" value="15.170375" placeholder="e.g. 28.6139"></label>
+  <label>Longitude: <input type="text" id="transitLon" value="76.633721" placeholder="e.g. 77.2090"></label>
+  <button id="startDynamicTransitBtn">Start / Restart Live Transit Table</button>
+</fieldset>
+<div id="dynamicTransitLogicOutput"></div>
+<div id="dynamicTransitTableBox" class="output-box pastel-blue">
+  <p>Enter latitude/longitude above and click Start.</p>
+</div>
+<div class="rp-live-container">
+  <div class="rp-box pastel-peach" id="dynamicTransitCountdownBox"></div>
+</div>
 </div>
 
 <div class="tab-panel" id="tabCuspalLinks">
-<h2>Cuspal Interlinks (Bhaskaran Paddhatee)</h2>
-<p>Sub Lord -&gt; Star Lord -&gt; Sub Lord chain analysis for chosen house cusps, with a KP favorability classification (1,3,5,7,9,11 Favorable; 4,8,12 Unfavorable; 2,6,10 Neutral). Modeled on a reference KP software's Cuspal Links screen — see the logic notes below for what is and isn't independently verified.</p>
+<p class="lead">Sub lord and star lord chains for the house cusps you choose.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Sub Lord -&gt; Star Lord -&gt; Sub Lord chain analysis for chosen house cusps, with a KP favorability classification (1,3,5,7,9,11 Favorable; 4,8,12 Unfavorable; 2,6,10 Neutral). Modeled on a reference KP software's Cuspal Links screen — see the logic notes below for what is and isn't independently verified.</p></details>
 <div id="cuspalLinksLogicOutput"></div>
+</div>
 
 <fieldset>
   <legend>Chart Source</legend>
@@ -502,9 +566,9 @@
 <fieldset id="cuspalTimeChartFields" hidden>
   <legend>Time Chart — Moment &amp; Place</legend>
   <label>Date: <input type="date" id="cuspalTimeDate"></label>
-  <label>Time (local clock time): <input type="time" id="cuspalTimeTime" step="60"></label><br><br>
+  <label>Time (local clock time): <input type="time" id="cuspalTimeTime" step="60"></label>
   <label>Latitude: <input type="text" id="cuspalTimeLat" placeholder="e.g. 28.6139"></label>
-  <label>Longitude: <input type="text" id="cuspalTimeLon" placeholder="e.g. 77.2090"></label><br><br>
+  <label>Longitude: <input type="text" id="cuspalTimeLon" placeholder="e.g. 77.2090"></label>
   <label>Timezone mode:
     <select id="cuspalTimeTimezoneMode">
       <option value="offset" selected>UTC offset</option>
@@ -527,235 +591,126 @@
 </fieldset>
 
 <div class="controls">
-  <button id="runCuspalLinksBtn">Analyze Cuspal Interlinks</button>
+  <button id="runCuspalLinksBtn" class="primary">Analyze Cuspal Interlinks</button>
 </div>
 
 <div id="cuspalLinksBox" class="output-box pastel-yellow"></div>
 </div>
 
 <div class="tab-panel" id="tabKpDefault">
-<h2>KP Default</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). An enhanced, auditable presentation of the app's existing standard KP significator engine — planet-wise significator table, node representation, detailed per-planet chains, planet/cusp signification tables, and the house-wise significator breakdown — introduces no new significator rule.</p>
+<p class="lead">Standard KP significators for the loaded chart, with every step shown.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). An enhanced, auditable presentation of the app's existing standard KP significator engine — planet-wise significator table, node representation, detailed per-planet chains, planet/cusp signification tables, and the house-wise significator breakdown — introduces no new significator rule.</p></details>
 <div id="kpDefaultLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshKpDefaultBtn">Refresh</button></div>
 <div id="kpDefaultOutput"></div>
 </div>
 
 <div class="tab-panel" id="tabFourStep">
-<h2>Four-Step Theory</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). For each planet: Step 1 (the planet itself), Step 2 (its Star Lord), Step 3 (its Sub Lord), Step 4 (the STAR LORD of that Sub Lord — not the planet's ordinary Sub-Sub Lord; these are kept as separate fields). Each step's houses are split into Primary (strong) and Secondary (weak) significations. This is a separate interpretation layer from the Chart &amp; Analysis tab's own KP significator table — results are never mixed between the two.</p>
+<p class="lead">Four steps for each planet: itself, its star lord, its sub lord, and that sub lord's star lord.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). For each planet: Step 1 (the planet itself), Step 2 (its Star Lord), Step 3 (its Sub Lord), Step 4 (the STAR LORD of that Sub Lord — not the planet's ordinary Sub-Sub Lord; these are kept as separate fields). Each step's houses are split into Primary (strong) and Secondary (weak) significations. This is a separate interpretation layer from the Chart &amp; Analysis tab's own KP significator table — results are never mixed between the two.</p></details>
 <div id="fourStepLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshFourStepBtn">Refresh</button></div>
 <div id="fourStepOutput" class="output-box pastel-blue"></div>
 </div>
 
 <div class="tab-panel" id="tabKhullar">
-<h2>S.P. Khullar</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). One card per planet: Lords of (Sign/Star/Sub/Sub-Sub Lord, each with its own occupied house), Positional (the planet's own significator houses), and the Star Lord / Sub Lord / Sub-Sub Lord's own significator houses. "(+)" marks a planet whose significator houses include both a supporting and an obstructing house.</p>
+<p class="lead">One card per planet with its lords and significator houses.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). One card per planet: Lords of (Sign/Star/Sub/Sub-Sub Lord, each with its own occupied house), Positional (the planet's own significator houses), and the Star Lord / Sub Lord / Sub-Sub Lord's own significator houses. "(+)" marks a planet whose significator houses include both a supporting and an obstructing house.</p></details>
 <div id="khullarLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshKhullarBtn">Refresh</button></div>
 <div id="khullarOutput"></div>
 </div>
 
 <div class="tab-panel" id="tabBhaskaran">
-<h2>K. Bhaskaran</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Table 1: each planet's Star/Sub/Sub-Sub Lord, shown as "Lord-House (that lord's own significator houses)". Table 2: each planet's own significator houses and which cusp(s) it is the Sub Lord of.</p>
+<p class="lead">Each planet's lords and houses, and the cusps it rules as sub lord.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Table 1: each planet's Star/Sub/Sub-Sub Lord, shown as "Lord-House (that lord's own significator houses)". Table 2: each planet's own significator houses and which cusp(s) it is the Sub Lord of.</p></details>
 <div id="bhaskaranLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshBhaskaranBtn">Refresh</button></div>
 <div id="bhaskaranOutput" class="output-box pastel-mint"></div>
 </div>
 
 <div class="tab-panel" id="tabNaadi">
-<h2>Naadi Significators</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). One card per planet: Planet, Star Lord, Sub Lord, and Sub-Sub Lord, each shown with THEIR OWN significator houses — the planetary linkage chain made visible rather than only a final combined list.</p>
+<p class="lead">The chain of lords behind each planet, with each lord's own houses.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). One card per planet: Planet, Star Lord, Sub Lord, and Sub-Sub Lord, each shown with THEIR OWN significator houses — the planetary linkage chain made visible rather than only a final combined list.</p></details>
 <div id="naadiLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshNaadiBtn">Refresh</button></div>
 <div id="naadiOutput"></div>
 </div>
 
-<div class="tab-panel" id="tabEventAnalysis">
-<h2>Event Analysis</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Click one or more event buttons below — each gets its own independent result card (Event Promise, relevant houses/cusps, Four-Step chain, current Dasha/Transit support, a plain-language Final Judgement, and future Timing Windows with the native's age at each window). Clicking a selected event again removes only that card.</p>
-<div id="eventAnalysisLogicOutput"></div>
-<fieldset>
-  <legend>Search Horizon (for Timing Windows)</legend>
-  <label>Search next:
-    <select id="eventAnalysisHorizon">
-      <option value="1">1 year</option>
-      <option value="3" selected>3 years</option>
-      <option value="5">5 years</option>
-      <option value="10">10 years</option>
-      <option value="20">20 years</option>
-    </select>
-  </label>
-</fieldset>
-<div class="controls">
-  <button id="eventAnalysisSelectAllBtn">Select All</button>
-  <button id="eventAnalysisClearAllBtn">Clear All</button>
-</div>
-<div id="eventAnalysisButtons"></div>
-<div id="eventAnalysisResults"></div>
-</div>
-
 <div class="tab-panel" id="tabComparativeAnalysis">
-<h2>Comparative Analysis</h2>
-<p>Compares KP Default, Four-Step Theory, S.P. Khullar, K. Bhaskaran, and Naadi Significators side by side, for whichever event(s) are currently selected in the Event Analysis tab. Not a vote-counting rule — each method's own reasoning is shown; the Overall row is a descriptive tally only.</p>
+<p class="lead">Five methods side by side, for the events selected in Event Analysis.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Compares KP Default, Four-Step Theory, S.P. Khullar, K. Bhaskaran, and Naadi Significators side by side, for whichever event(s) are currently selected in the Event Analysis tab. Not a vote-counting rule — each method's own reasoning is shown; the Overall row is a descriptive tally only.</p></details>
 <div id="comparativeAnalysisLogicOutput"></div>
+</div>
 <div class="controls"><button id="refreshComparativeAnalysisBtn">Refresh</button></div>
 <div id="comparativeAnalysisOutput"></div>
 </div>
 
-<div class="tab-panel" id="tabCareer">
-<h2>Profession &amp; Career</h2>
-<p>Uses the CURRENTLY LOADED chart (Chart &amp; Analysis tab). Job vs. Business suitability — now dynamically blended with the CURRENT Dasha/Bhukti period — from the 10th/6th/7th cusp Sub Lord chains, a 4-way Career Type Spectrum (Corporate/Enterprise/Freelance/Equity), interview/scheduling/payment-risk/foreign-offsite signal checks, a Confidence &amp; Caution scoring system flagging any hazy or conflicting output, and a secondary/optional Vastu workspace-direction guide. This is one specific, documented rule set — see the logic notes below — not settled classical doctrine, and is kept separate from the KP Default/Four-Step/Khullar/Bhaskaran/Naadi tabs' own significator logic.</p>
-<div id="careerLogicOutput"></div>
-<div class="controls"><button id="refreshCareerBtn">Refresh</button></div>
-<div id="careerOutput"></div>
+<div class="tab-panel" id="tabRectify">
+<p class="lead">Find the most likely birth time by matching known life events to the running dasha.</p>
+<div class="help">
+<details><summary>About this page</summary><p>Standard KP method: for known real-life events, check whether the running Mahadasha/Antardasha/Pratyantardasha lords on the event's actual date are significators of that event's houses — across a range of candidate birth times, ranked by best fit. Entirely offline.</p></details>
+<div id="rectifyLogicOutput"></div>
 </div>
-
-<div class="tab-panel" id="tabDashaLevels">
-<h2>Vimshottari Dasha (4 Levels)</h2>
-<p>Read-only display of the Vimshottari dasha for the currently loaded birth data (from the Chart &amp; Analysis tab — whether entered manually, auto-generated from birth details, or loaded from an uploaded file) — Mahadasha, Antardasha, Pratyantardasha, and Sookshmadasha. Click a period to expand its sub-periods. This tab does not compute or affect anything else; click Refresh after changing the birth data.</p>
-<div class="controls">
-  <button id="refreshDashaLevelsBtn">Refresh</button>
-</div>
-<div id="dashaLevelsOutput" class="output-box pastel-aqua"></div>
-</div>
-
-<div class="tab-panel" id="tabSavedNatives">
-<h2>Saved Natives</h2>
-<p>Save the currently entered birth details (Chart &amp; Analysis tab) alongside a name and other identity fields to a CSV file for later review — and load any saved native back in with one click, which repopulates the birth fields and regenerates the full chart immediately. Search across every field below. This is local file storage (a plain CSV file you choose), not a server — back it up yourself like any other personal file.</p>
-<div id="savedNativesLogicOutput"></div>
 
 <fieldset>
-  <legend>CSV File</legend>
-  <div class="controls">
-    <button id="savedNativesConnectBtn">Browse / Connect CSV File</button>
-    <input type="file" id="savedNativesFileInput" accept=".csv" style="display:none;">
-    <button id="savedNativesNewFileBtn">Start a New (Empty) CSV</button>
-  </div>
-  <p id="savedNativesStatus" style="font-size:0.85em;color:#666;">No CSV file connected yet.</p>
-</fieldset>
-
-<fieldset>
-  <legend>Save / Add Native</legend>
-  <label>Name: <input type="text" id="nativeName" placeholder="e.g. Jane Doe"></label>
-  <label>Sex:
-    <select id="nativeSex">
-      <option value="">(unspecified)</option>
-      <option value="Female">Female</option>
-      <option value="Male">Male</option>
-      <option value="Other">Other</option>
-    </select>
-  </label><br><br>
-  <label>Location: <input type="text" id="nativeLocation" placeholder="e.g. Hospital / area name"></label>
-  <label>City: <input type="text" id="nativeCity"></label>
-  <label>State: <input type="text" id="nativeState"></label>
-  <label>Country: <input type="text" id="nativeCountry"></label><br><br>
-
-  <label>Birth Date: <input type="date" id="nativeBirthDate"></label>
-  <label>Birth Time (local clock time at birth place): <input type="time" id="nativeBirthTime" step="60"></label><br><br>
-  <label>Latitude: <input type="text" id="nativeLat" placeholder="e.g. 28.6139"></label>
-  <label>Longitude: <input type="text" id="nativeLon" placeholder="e.g. 77.2090"></label><br><br>
+  <legend>Approximate Birth Details</legend>
+  <label>Approx. Birth Date: <input type="date" id="rectifyDate"></label>
+  <label>Approx. Birth Time (local): <input type="time" id="rectifyTime" step="60"></label>
+  <label>Latitude: <input type="text" id="rectifyLat" placeholder="e.g. 28.6139"></label>
+  <label>Longitude: <input type="text" id="rectifyLon" placeholder="e.g. 77.2090"></label>
   <label>Timezone mode:
-    <select id="nativeTzMode">
+    <select id="rectifyTzMode">
       <option value="iana">Time zone name</option>
       <option value="offset">UTC offset</option>
     </select>
   </label>
-  <label id="nativeIanaZoneLabel">Time zone: <select id="nativeIanaZone"></select></label>
-  <label id="nativeUtcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="nativeUtcOffset" placeholder="+5:30"></label><br><br>
-
-  <label>Notes: <input type="text" id="nativeNotes" style="width:60%;" placeholder="Any additional notes"></label><br><br>
-  <div class="controls">
-    <button id="copyFromChartBtn" title="Fill the fields above with the Chart & Analysis tab's current birth details">Copy from Chart &amp; Analysis tab</button>
-    <button id="saveNativeBtn">Save to CSV</button>
-  </div>
+  <label id="rectifyIanaZoneLabel">Time zone: <select id="rectifyIanaZone"></select></label>
+  <label id="rectifyUtcOffsetLabel" hidden>UTC offset (e.g. +5:30): <input type="text" id="rectifyUtcOffset" placeholder="+5:30"></label>
+  <label>Search window (± minutes): <input type="number" id="rectifyWindow" value="30" min="1" max="720"></label>
+  <label>Step (minutes): <input type="number" id="rectifyStep" value="2" min="1" max="60"></label>
 </fieldset>
 
 <fieldset>
-  <legend>Search &amp; Load</legend>
-  <label>Search: <input type="text" id="savedNativesSearch" placeholder="Search name, city, notes, ..." style="width:50%;"></label>
+  <legend>Known Life Events</legend>
+  <div id="rectifyEventsTable"></div>
+  <div class="controls"><button id="addRectifyEventBtn">+ Add Event</button></div>
 </fieldset>
-<div id="savedNativesTable"></div>
 
-<fieldset>
-  <legend>Old vs New Rules</legend>
-  <p>Shows how each saved native's reading changed when the significator rule and ayanamsa were corrected. With no CSV connected, it compares the birth details in Chart &amp; Analysis.</p>
-  <button id="compareRulesBtn">Compare Old vs New Rules</button>
-</fieldset>
-<div id="rulesComparisonOutput"></div>
-</div>
-
-<div class="tab-panel" id="tabEventVerdict">
-<h2>Event Verdict</h2>
-<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. For bad events (loss, illness, operation, job loss) the answer is a risk, and a high score means well protected. Uses the chart loaded in Chart &amp; Analysis.</p>
-<div id="eventVerdictLogicOutput"></div>
-<div id="verdictOverviewOutput"></div>
 <div class="controls">
-  <label>Event: <select id="eventVerdictSelect"></select></label>
-  <label>Birth time could be wrong by:
-    <select id="birthTimeRange">
-      <option value="1">1 minute</option>
-      <option value="2">2 minutes</option>
-      <option value="5" selected>5 minutes</option>
-      <option value="10">10 minutes</option>
-      <option value="15">15 minutes</option>
-      <option value="30">30 minutes</option>
-    </select>
-  </label>
-  <label>Dates from: <input type="date" id="verdictFromDate"></label>
-  <label>Look ahead:
-    <select id="verdictYears">
-      <option value="5">5 years</option>
-      <option value="10" selected>10 years</option>
-      <option value="20">20 years</option>
-      <option value="40">40 years</option>
-    </select>
-  </label>
-  <label>Actual date, if it already happened (tests the app): <input type="date" id="verdictKnownDate"></label>
+  <button id="runRectifyBtn" class="primary">Run Rectification</button>
 </div>
-<div id="eventVerdictOutput"></div>
-<div id="birthTimeCheckOutput"></div>
-<div id="verdictTimingOutput"></div>
-</div>
-
-<div class="tab-panel" id="tabClientReading">
-<h2>Client Reading</h2>
-<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. Choose the topics to include. Only marriage, children, home and money are on at first.</p>
-<div id="clientReadingLogicOutput"></div>
-<div class="controls">
-  <label><input type="radio" name="readingMode" value="full" checked> Full truth</label>
-  <label><input type="radio" name="readingMode" value="mellow"> Mellowed</label>
-  <label>Client name: <input type="text" id="readingName" placeholder="optional"></label>
-  <label>Birth time could be wrong by: <select id="readingTimeRange"></select></label>
-  <label><input type="checkbox" id="readingDates"> Include dates (unproven)</label>
-</div>
-<fieldset id="readingTopics"><legend>Topics to include</legend></fieldset>
-<div class="controls">
-  <button id="copyReadingBtn">Copy text</button>
-  <button id="printReadingBtn">Print or save as PDF</button>
-  <span id="readingStatus" class="muted" role="status"></span>
-</div>
-<div id="clientReadingSheet" class="client-sheet"></div>
-<div id="clientReadingNotes"></div>
+<div id="rectifyOutput" class="output-box pastel-lavender"></div>
 </div>
 
 <div class="tab-panel" id="tabSettings">
-<h2>Settings</h2>
-<p>These choices affect every calculation in the app. Only options with a real, implemented formula can be selected — see the note below each dropdown.</p>
+<p class="lead">These choices affect every calculation in the app.</p>
+<div class="help">
+<details><summary>About this page</summary><p>These choices affect every calculation in the app. Only options with a real, implemented formula can be selected — see the note below each dropdown.</p></details>
 <div id="settingsLogicOutput"></div>
+</div>
 <fieldset>
   <label>Ayanamsa:
     <select id="settingAyanamsa"></select>
-  </label><br><br>
+  </label>
   <label>House System:
     <select id="settingHouseSystem"></select>
-  </label><br><br>
+  </label>
   <label>Rahu/Ketu Node Method:
     <select id="settingNodeMethod"></select>
-  </label><br><br>
-  <button id="saveSettingsBtn">Save Settings</button>
+  </label>
+  <button id="saveSettingsBtn" class="primary">Save Settings</button>
   <span id="settingsSaveStatus" class="muted"></span>
 </fieldset>
 <div id="settingsSummaryBox" class="output-box pastel-green"></div>
@@ -764,9 +719,12 @@
 <p>Checked automatically once a week in the background (silently, unless an update is found). Use this to check right now instead of waiting.</p>
 <div class="controls">
   <button id="checkUpdatesNowBtn">Check for Updates Now</button>
-  <span id="updateCheckStatus" style="font-size:0.85em;color:#666;"></span>
+  <span id="updateCheckStatus" class="muted"></span>
 </div>
 </div>
+</main>
+</div>
+<div class="toast" id="toast" hidden><span id="statusMsg" role="status"></span><button class="icon-button" id="toastClose" aria-label="Close this message">&times;</button></div>
 
 <script src="js/xlsx.full.min.js"></script>
 <script type="module" src="js/swissephBridge.js"></script>
@@ -810,6 +768,7 @@
 <script src="js/vedicCharts.js"></script>
 <script src="js/settings.js"></script>
 <script src="js/updater.js"></script>
+<script src="js/shell.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>
