@@ -333,6 +333,7 @@ function updateMoonLongitudeDms() {
 function switchTab(tabId) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
   document.querySelectorAll('.tab-button').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  if (tabId === 'tabEventVerdict') renderBirthTimeCheck();
 }
 
 function toggleTimezoneModeInputs() {
@@ -968,8 +969,8 @@ function refreshAllAnalysisTabs() {
 // Renders any of the *_LOGIC_TEXT arrays (from significators.js, rulingPlanets.js,
 // dasha.js, lifePromise.js) as a collapsible block, so each module's logic is
 // shown once, sourced from that module, instead of being retyped in ui.js.
-function renderLogicDetails(logicTextRows) {
-  return '<details><summary>Logic and sequence used below</summary><pre>' +
+function renderLogicDetails(logicTextRows, title = 'Logic and sequence used below') {
+  return `<details><summary>${title}</summary><pre>` +
     logicTextRows.map(row => row[0] || '').join('\n') +
     '</pre></details>';
 }
@@ -2198,12 +2199,14 @@ function renderRulesComparison() {
 
 // === Event Verdict ===
 function initEventVerdictTab() {
-  el('eventVerdictLogicOutput').innerHTML = renderLogicDetails(EVENT_VERDICT_LOGIC_TEXT) + renderLogicDetails(VERDICT_TIMING_LOGIC_TEXT);
+  el('eventVerdictLogicOutput').innerHTML = renderLogicDetails(EVENT_VERDICT_LOGIC_TEXT, 'How the verdict is worked out') +
+    renderLogicDetails(BIRTH_TIME_CHECK_LOGIC_TEXT, 'How the birth time check works') + renderLogicDetails(VERDICT_TIMING_LOGIC_TEXT, 'How the dates are worked out');
   el('eventVerdictSelect').innerHTML = Object.keys(VERDICT_EVENTS)
     .map(key => `<option value="${key}">${EVENT_RULES[key].label}</option>`).join('');
   el('eventVerdictSelect').addEventListener('change', renderEventVerdictTab);
   el('verdictFromDate').value = new Date().toISOString().slice(0, 10);
   ['verdictFromDate', 'verdictYears', 'verdictKnownDate'].forEach(id => el(id).addEventListener('change', renderVerdictTiming));
+  ['birthTimeRange', 'verdictFromDate', 'verdictYears'].forEach(id => el(id).addEventListener('change', renderBirthTimeCheck));
 }
 
 function currentVerdict(eventKey) {
@@ -2227,6 +2230,7 @@ function verdictHouseCell(list) {
 
 function renderEventVerdictTab() {
   renderVerdictTiming();
+  el('birthTimeCheckOutput').innerHTML = '';
   const chart = buildMethodologyChartData();
   if (!chart) { el('eventVerdictOutput').innerHTML = noChartLoadedHtml('Event Verdict'); return; }
   const v = currentVerdict(el('eventVerdictSelect').value);
@@ -2238,7 +2242,7 @@ function renderEventVerdictTab() {
   let html = `<div class="verdict-card ${v.grade.css}">
     <div class="verdict-grade">${v.eventDef.label}: ${v.grade.label}</div>
     <div><strong>${v.statusLabel}</strong> — ${v.score} / 100</div>
-    <p>${v.summary}</p></div>`;
+    <p>${v.summary}</p><p id="verdictBirthTimeLine"></p></div>`;
 
   html += `<p><strong>Houses that give ${v.text.subject}:</strong> ${v.eventDef.requiredHouses.join(', ')} — ${v.text.givingText}.<br>` +
     `<strong>Houses that deny it:</strong> ${v.eventDef.opposingHouses.join(', ')} — ${v.text.denyingText}.</p>`;
@@ -2254,6 +2258,101 @@ function renderEventVerdictTab() {
     html += `<p>The four checks alone come to ${v.unlimitedScore}. The score is held at ${v.score} because the decider's answer is "${v.statusLabel}".</p>`;
   }
   el('eventVerdictOutput').innerHTML = html;
+  renderBirthTimeCheck();
+}
+
+// Scanning 361 charts is only repeated when the chart itself changes.
+let birthTimeScan = { signature: null, samples: null };
+function birthTimeSamples() {
+  const signature = birthDetailSignature();
+  if (birthTimeScan.signature !== signature) {
+    const samples = scanBirthTimes(parseUtcField(el('birthDateTime').value), parseFloat(el('birthLat').value), parseFloat(el('birthLon').value));
+    birthTimeScan = { signature, samples };
+  }
+  return birthTimeScan.samples;
+}
+
+function gapText(seconds) {
+  const s = Math.abs(seconds);
+  const minutes = Math.floor(s / 60), rest = s % 60;
+  return [minutes ? `${minutes} min` : '', rest ? `${rest} s` : ''].filter(Boolean).join(' ');
+}
+
+// Local clock time at the birth place, some seconds from the time entered.
+function birthClockText(offsetSeconds) {
+  const entered = new Date(`2000-01-01T${el('birthLocalTime').value.slice(0, 5)}:00Z`);
+  return new Date(entered.getTime() + offsetSeconds * 1000).toISOString().slice(11, 19);
+}
+
+function roundedShare(percent) {
+  const r = Math.round(percent / 5) * 5;
+  return r === 0 ? 'under 5%' : r === 100 && percent < 100 ? 'over 95%' : r + '%';
+}
+
+// How far the verdict depends on the birth time (see birthTimeSensitivity.js).
+function renderBirthTimeCheck() {
+  const out = el('birthTimeCheckOutput');
+  const line = document.getElementById('verdictBirthTimeLine');
+  if (!line) { out.innerHTML = ''; return; } // no verdict on screen
+  // The scan is the app's slowest step, so it waits until the tab is opened.
+  if (!el('tabEventVerdict').classList.contains('active')) return;
+  if (!state.autoGenerated || lastGeneratedBirthInputs !== birthInputsText()) {
+    line.innerHTML = '<strong>Birth time check:</strong> not possible for this chart.';
+    out.innerHTML = '<h3>Birth time check</h3><p>This check needs a chart generated from the birth date, time and place shown in Chart &amp; Analysis. This chart was uploaded or edited by hand, or the birth details have changed since it was generated.</p>';
+    return;
+  }
+
+  const eventKey = el('eventVerdictSelect').value;
+  const minutes = Number(el('birthTimeRange').value);
+  const samples = birthTimeSamples();
+  const check = checkBirthTime(eventKey, samples, minutes);
+  if (!check) { line.innerHTML = ''; out.innerHTML = ''; return; }
+
+  const subject = check.base.text.subject;
+  const list = check.shares.map(s => `${s.label}: ${roundedShare(s.percent)}`).join('; ');
+  const message = {
+    firm: `The verdict and grade stay the same if the birth time is wrong by up to ${minutes} minutes.`,
+    strength: `Within ${minutes} minutes either way, the chart ${isPromised(check.base) ? `still promises ${subject}` : `still does not promise ${subject}`}, but how strongly changes. Do not rely on the grade.`,
+    unsafe: `Within ${minutes} minutes either way, the answer flips between promising ${subject} and not promising it. Do not give this verdict unless the birth time is certain.`
+  }[check.ratingKey];
+  line.innerHTML = `<strong>Birth time check: ${check.rating.label}.</strong> ${message}`;
+
+  const change = (c, word) => c
+    ? `<li><strong>${gapText(c.offset)} ${word}</strong> (${birthClockText(c.offset)}): the verdict becomes "${c.verdict.statusLabel}" (${c.verdict.grade.label})${c.reason ? ', because ' + c.reason : ''}.</li>`
+    : `<li><strong>${word === 'earlier' ? 'Earlier' : 'Later'}:</strong> no change within ${BIRTH_TIME_SCAN_MINUTES} minutes.</li>`;
+  let html = `<h3>Birth time check</h3><div class="verdict-card ${check.rating.css}"><div class="verdict-grade">${check.rating.label}</div><p>${message}</p></div>` +
+    `<p><strong>Verdicts within ${minutes} minutes either way:</strong> ${list}.</p>` +
+    `<p><strong>Nearest change from the time entered (${birthClockText(0).slice(0, 5)}):</strong></p><ul>${change(check.earlier, 'earlier')}${change(check.later, 'later')}</ul>`;
+
+  if (check.rows.length > 1) {
+    const { from, to } = verdictSearchRange();
+    html += `<div style="overflow-x:auto;"><table><thead><tr><th>If born between</th><th>${ordinal(check.base.mainCusp)} cusp sub lord</th><th>Verdict</th><th>Grade</th><th>Strongest period</th></tr></thead><tbody>`;
+    check.rows.forEach(r => {
+      const lo = Math.min(...r.scores), hi = Math.max(...r.scores);
+      const birthUtc = new Date(parseUtcField(el('birthDateTime').value).getTime() + r.sample.offset * 1000);
+      const dasha = computeVimshottariDasha(r.sample.chart.moonLongitude, birthUtc, { levels: 3 });
+      const result = findEventWindows(eventKey, r.sample.chart, dasha, birthUtc, from, to);
+      const best = result.windows[0];
+      const period = !result.allowed ? 'No dates' : !best ? 'No window found'
+        : `${formatDay(best.start)} to ${formatDay(best.end)}<br><span class="muted">${Object.values(best.lords).join(' / ')}</span>`;
+      html += `<tr><td>${birthClockText(r.start)} to ${birthClockText(r.end)}${r.isEntered ? '<br><strong>includes the time entered</strong>' : ''}</td>` +
+        `<td>${r.verdict.decider.planet}</td><td>${r.verdict.statusLabel}</td>` +
+        `<td class="${r.verdict.grade.css}">${r.verdict.grade.label} (${lo === hi ? lo : `${lo} to ${hi}`})</td><td>${period}</td></tr>`;
+    });
+    html += '</tbody></table></div>';
+  }
+
+  const cell = c => c ? `${gapText(c.offset)} (to ${c.subLord})` : `none within ${BIRTH_TIME_SCAN_MINUTES} min`;
+  html += '<details><summary>When each house cusp changes its sub lord</summary><div style="overflow-x:auto;"><table><thead><tr><th>Cusp</th><th>Sub lord now</th><th>Changes if born earlier by</th><th>Changes if born later by</th></tr></thead><tbody>' +
+    cuspSubLordChanges(samples).map(c => `<tr><td>${c.house}</td><td>${c.subLord}</td><td>${cell(c.earlier)}</td><td>${cell(c.later)}</td></tr>`).join('') +
+    '</tbody></table></div></details>';
+  html += '<p>Do not choose a birth time because it gives the answer you want. If the time is doubtful, look for a written record.</p>';
+  out.innerHTML = html;
+}
+
+function verdictSearchRange() {
+  const from = new Date((el('verdictFromDate').value || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z');
+  return { from, to: addYearsUtc(from, Number(el('verdictYears').value)) };
 }
 
 const formatDay = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -2290,8 +2389,7 @@ function renderVerdictTiming() {
   const eventKey = el('eventVerdictSelect').value;
   const birthUtc = parseUtcField(birthStr);
   const dasha = computeVimshottariDasha(moonLon, birthUtc, { levels: 3 });
-  const from = new Date((el('verdictFromDate').value || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z');
-  const to = addYearsUtc(from, Number(el('verdictYears').value));
+  const { from, to } = verdictSearchRange();
   const result = findEventWindows(eventKey, chart, dasha, birthUtc, from, to);
   if (!result) { out.innerHTML = ''; return; }
 

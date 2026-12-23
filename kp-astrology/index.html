@@ -680,6 +680,15 @@
 <div id="eventVerdictLogicOutput"></div>
 <div class="controls">
   <label>Event: <select id="eventVerdictSelect"></select></label>
+  <label>Birth time could be wrong by:
+    <select id="birthTimeRange">
+      <option value="2">2 minutes</option>
+      <option value="5" selected>5 minutes</option>
+      <option value="10">10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="30">30 minutes</option>
+    </select>
+  </label>
   <label>Dates from: <input type="date" id="verdictFromDate"></label>
   <label>Look ahead:
     <select id="verdictYears">
@@ -692,6 +701,7 @@
   <label>Actual date, if it already happened (tests the app): <input type="date" id="verdictKnownDate"></label>
 </div>
 <div id="eventVerdictOutput"></div>
+<div id="birthTimeCheckOutput"></div>
 <div id="verdictTimingOutput"></div>
 </div>
 
@@ -742,6 +752,7 @@
 <script src="js/eventRules.js"></script>
 <script src="js/verdictEngine.js"></script>
 <script src="js/verdictTiming.js"></script>
+<script src="js/birthTimeSensitivity.js"></script>
 <script src="js/engineComparison.js"></script>
 <script src="js/eventTimingEngine.js"></script>
 <script src="js/horaryTable.js"></script>

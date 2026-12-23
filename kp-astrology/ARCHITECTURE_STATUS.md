@@ -777,8 +777,14 @@ clear what's real vs. deferred at any point.
   public, so never commit the email or password. Change it with
   `tools/make-login-hash.mjs`, then redeploy. No limit on the number of
   attempts beyond a 1-second delay. Local and Electron copies have no login.
+- **Birth time check** (`birthTimeSensitivity.js`, in Event Verdict): recomputes
+  the chart and verdict every 10 s for 30 min either side of the entered time.
+  Rated Firm / Strength uncertain / Unsafe for the chosen error range. Runs
+  only while the tab is open and only for generated charts. On 300 random
+  charts (marriage), Firm / Strength uncertain / Unsafe was 46/33/21% at 2 min,
+  12/48/41% at 5 min, 2/41/57% at 10 min, 1/28/71% at 15 min.
 - **Not done yet**: other events' rules, the Event Timing tab (still the old
-  scoring), birth-time sensitivity check, Client Reading
+  scoring), Client Reading
   tab (full/mellowed), testing on real cases.
 
 ## Deferred (by your explicit decision, not overlooked)
