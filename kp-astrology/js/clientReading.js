@@ -23,6 +23,19 @@ const MONEY_BAD = {
   8: { full: 'debt, sudden losses, or depending on others for money', mellow: 'sudden expenses, debt, or needing help from others' },
   12: { full: 'money draining away', mellow: 'spending that is hard to control' }
 };
+const WORK_BAD = {
+  5: { full: 'a break in service', mellow: 'gaps between jobs' },
+  8: { full: 'setbacks or disgrace at work', mellow: 'serious setbacks at work' },
+  12: { full: 'losing work', mellow: 'a real chance of being without work' }
+};
+const STUDY_GOOD = { 4: 'schooling', 9: 'higher learning', 11: 'getting the result you want' };
+const STUDY_BAD = {
+  3: { full: 'low marks, or leaving studies early', mellow: 'marks below what you hope for, or a wish to stop early' },
+  8: { full: 'failure and setbacks in studies', mellow: 'serious setbacks in studies, including failed exams' },
+  12: { full: 'studies broken off', mellow: 'breaks that can end your studies' }
+};
+const STUDY_CARE = 'Your work and your teachers matter far more than a chart. Please do not drop a course or an exam because of this reading.';
+const TRAVEL_CARE = 'Whatever the chart says, check visa rules and costs before you plan.';
 const HEALTH_GOOD = { 1: 'a strong body', 5: 'recovery from illness', 11: 'getting well again' };
 
 // good: houses in the native's favour. bad: houses against, blunt and gentle.
@@ -108,12 +121,115 @@ const CLIENT_READING_TEXT = {
       12: { full: 'a stay in hospital', mellow: 'time in hospital' }
     },
     care: 'Only a doctor can say whether you need an operation. Do not delay, refuse or ask for one because of this reading.'
+  },
+  job: {
+    heading: 'Job', subject: 'a job', support: 'getting a job',
+    good: MONEY_GOOD, bad: WORK_BAD,
+    tail: { full: 'Expect a long wait, or long gaps without work.', mellow: 'It may take a long time, there may be gaps, and it is not assured.' },
+    have: { label: 'already has a job', text: 'You already have a job, so your chart is not being asked whether you will get one. This reading does not judge how the job goes.' },
+    care: 'Please do not resign or turn down work because of this reading.'
+  },
+  promotion: {
+    heading: 'Promotion', subject: 'a promotion', support: 'getting a promotion',
+    intro: 'This applies only if you have a job.',
+    good: MONEY_GOOD, bad: WORK_BAD,
+    tail: { full: 'Expect a long delay. It may not happen.', mellow: 'It may take a long time, and it is not assured.' },
+    care: 'Please do not resign because of this reading.'
+  },
+  job_change: {
+    heading: 'Change of job', subject: 'a change of job',
+    intro: 'This is only about whether you change jobs, not whether the new job is better.',
+    good: { 3: 'a move to something new', 5: 'leaving your present service', 9: 'leaving your present post' },
+    bad: {
+      2: { full: 'staying for the income', mellow: 'an income that keeps you where you are' },
+      4: { full: 'staying in the same place', mellow: 'ties that keep you in the same place' },
+      8: { full: 'a move that goes wrong or is blocked', mellow: 'setbacks that can block a move' }
+    },
+    tail: { full: 'Expect to stay where you are for a long time. It may not happen.', mellow: 'It may take a long time, and it is not assured.' },
+    care: 'Please do not resign because of this reading.'
+  },
+  job_loss: {
+    heading: 'Risk of losing your job', subject: 'losing your job', risk: true,
+    intro: 'This applies only if you have a job. The same signs can also mean retirement or long leave.',
+    good: MONEY_GOOD,
+    bad: {
+      1: { full: 'losing your position', mellow: 'a change in your position that you may not choose' },
+      5: { full: 'leaving service', mellow: 'a possible end to your present service' },
+      9: { full: 'losing your present post', mellow: 'a possible end to your present post' },
+      12: { full: 'dismissal, suspension or loss', mellow: 'a real chance of being without work' }
+    },
+    care: 'Please do not resign because of this reading.'
+  },
+  business: {
+    heading: 'Business', subject: 'success in business',
+    intro: 'This applies only if you run or start a business.',
+    good: { 2: 'savings', 7: 'trade, customers and partners', 10: 'income from your work', 11: 'gains and profit' },
+    bad: {
+      6: { full: 'working for others instead of yourself, and disputes with partners', mellow: 'employment suiting you better, and disagreements with partners' },
+      8: { full: 'debt and sudden losses', mellow: 'sudden expenses and debt' },
+      12: { full: 'the business losing money', mellow: 'a real chance that the business costs more than it earns' }
+    },
+    tail: { full: 'Expect long periods of loss. The business may fail.', mellow: 'It may struggle for long periods, and you should be ready for it not to work out.' },
+    deniedNote: { full: 'It points to loss.', mellow: 'Please be ready for a business not to work out.' },
+    care: 'Please do not invest, borrow or leave a job for a business because of this reading.'
+  },
+  education: {
+    heading: 'Education', subject: 'success in your education',
+    good: STUDY_GOOD, bad: STUDY_BAD,
+    tail: { full: 'Expect breaks and failures. You may not finish.', mellow: 'There may be breaks and setbacks, and finishing is not assured.' },
+    have: { label: 'education already finished', text: 'You have already finished your education, so your chart is not being asked about it.' },
+    care: STUDY_CARE
+  },
+  higher_education: {
+    heading: 'Higher education', subject: 'higher education',
+    good: STUDY_GOOD, bad: STUDY_BAD,
+    tail: { full: 'Expect a long delay. It may not happen, or you may not finish.', mellow: 'It may take a long time, and starting or finishing is not assured.' },
+    have: { label: 'already has a higher degree', text: 'You already have a higher degree, so your chart is not being asked whether you will get one.' },
+    care: STUDY_CARE
+  },
+  competitive_examination: {
+    heading: 'Competitive exams', subject: 'success in competitive exams',
+    intro: 'This applies only if you sit such an exam.',
+    good: { 5: 'a sharp mind', 6: 'beating other candidates', 9: 'higher learning', 11: 'getting the result you want' },
+    bad: STUDY_BAD,
+    tail: { full: 'Expect several failed attempts. You may not pass.', mellow: 'It may take several attempts, and passing is not assured.' },
+    care: STUDY_CARE
+  },
+  foreign_travel: {
+    heading: 'Travel abroad', subject: 'travel abroad',
+    good: { 3: 'journeys', 9: 'long journeys', 12: 'foreign places' },
+    bad: {
+      2: { full: 'family keeping you back', mellow: 'family ties that keep you near them' },
+      4: { full: 'staying at home', mellow: 'a strong pull to stay at home' }
+    },
+    tail: { full: 'Expect a long delay. It may not happen.', mellow: 'It may take a long time, and it is not assured.' },
+    have: { label: 'has already been abroad', text: 'You have already been abroad, so your chart is not being asked whether you will go.' },
+    care: TRAVEL_CARE
+  },
+  foreign_settlement: {
+    heading: 'Settling abroad', subject: 'a life settled abroad', support: 'settling abroad',
+    good: { 3: 'leaving your home place', 9: 'long journeys', 12: 'foreign places' },
+    bad: {
+      1: { full: 'staying near your own place', mellow: 'a wish to stay near your own place' },
+      4: { full: 'staying at home, or coming back', mellow: 'a strong pull to stay at home, or to come back' },
+      6: { full: 'work in your home country instead', mellow: 'work that keeps you in your home country' }
+    },
+    tail: { full: 'Expect a long delay. It may not happen, or you may come back.', mellow: 'It may take a long time, it is not assured, and you may come back.' },
+    have: { label: 'already lives abroad', text: 'You already live abroad, so your chart is not being asked whether you will settle there. This reading does not judge whether you will stay.' },
+    care: TRAVEL_CARE
   }
 };
 
 // The answer for a wanted event: [status][grade] in both wordings.
-function wantedAnswer(t, statusKey, grade) {
+function wantedAnswer(t, statusKey, grade, unmet) {
   const s = t.subject, support = t.support || s, S = s[0].toUpperCase() + s.slice(1);
+  if (unmet.length) {
+    const against = grade === 'Bad';
+    return {
+      full: `Your chart does not promise ${s}. There is some sign of it, but not enough to say yes${against ? ', and the rest of the chart leans against it' : ''}.`,
+      mellow: `Your chart does not give a clear sign of ${s}. There is some sign, but not enough, so I cannot say yes${against ? ', and the other signs lean away from it' : ''}.`
+    };
+  }
   const note = tone => t.deniedNote ? ' ' + t.deniedNote[tone] : '';
   return {
     promised: {
@@ -204,7 +320,7 @@ function buildClientReading(eventKey, input) {
     return reading;
   }
 
-  const answer = (text.risk ? riskAnswer : wantedAnswer)(text, verdict.statusKey, verdict.grade.label);
+  const answer = (text.risk ? riskAnswer : wantedAnswer)(text, verdict.statusKey, verdict.grade.label, verdict.unmet);
   const intro = text.intro ? text.intro + ' ' : '';
   add('The answer', `${intro}${answer.full} Grade: ${verdict.grade.label} (${verdict.score} out of 100${text.risk ? ', where 100 is the safest' : ''}).`, intro + answer.mellow,
     answer.full === answer.mellow ? 'Leaves out the grade and score.' : 'Gentler words. Leaves out the grade and score.');
@@ -212,11 +328,12 @@ function buildClientReading(eventKey, input) {
   const { giving, denying } = verdict.decider;
   const goodHouses = text.risk ? denying : giving, badHouses = text.risk ? giving : denying;
   if (goodHouses.length) {
-    same(text.risk ? 'What protects you' : 'What supports it', `Your chart links the deciding planet to: ${joinPhrases(goodHouses.map(h => text.good[h.house]))}.`);
+    const weak = verdict.unmet.length && !text.risk ? ' On its own, this is not enough.' : '';
+    same(text.risk ? 'What protects you' : 'What supports it', `Your chart links the deciding planet to: ${joinPhrases(goodHouses.map(h => text.good[h.house]))}.${weak}`);
   }
   if (badHouses.length) {
     const phrases = tone => joinPhrases(badHouses.map(h => text.bad[h.house][tone]));
-    const weak = verdict.unmet.length ? ' On its own, this is not enough to call it a risk.' : '';
+    const weak = verdict.unmet.length && text.risk ? ' On its own, this is not enough to call it a risk.' : '';
     add(text.risk ? 'Where the risk comes from' : 'What works against it',
       `The deciding planet ${goodHouses.length ? 'also points' : 'points'} to: ${phrases('full')}.${weak}`,
       `Please be aware of: ${phrases('mellow')}.${weak}`, 'Gentler words for the same obstacles.');

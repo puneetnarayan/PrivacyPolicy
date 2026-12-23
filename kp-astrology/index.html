@@ -143,6 +143,7 @@
   .client-sheet h3 { margin: 18px 0 4px; }
   .client-sheet h4 { margin: 14px 0 2px; }
   .client-sheet p { margin: 0 0 8px; }
+  #readingTopics { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 4px 16px; }
   .link-button { background: none; border: 0; padding: 0; font: inherit; color: #1a4fa3; text-decoration: underline; cursor: pointer; }
   .practitioner-only { border: 2px dashed #b8860b; border-radius: 8px; padding: 4px 16px 12px; margin-top: 20px; }
   /* Printing from the Client Reading tab prints the client's page only. */
@@ -688,7 +689,7 @@
 
 <div class="tab-panel" id="tabEventVerdict">
 <h2>Event Verdict</h2>
-<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. For bad events (loss, illness, operation) the answer is a risk, and a high score means well protected. Uses the chart loaded in Chart &amp; Analysis.</p>
+<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. For bad events (loss, illness, operation, job loss) the answer is a risk, and a high score means well protected. Uses the chart loaded in Chart &amp; Analysis.</p>
 <div id="eventVerdictLogicOutput"></div>
 <div id="verdictOverviewOutput"></div>
 <div class="controls">
@@ -721,7 +722,7 @@
 
 <div class="tab-panel" id="tabClientReading">
 <h2>Client Reading</h2>
-<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. Choose the topics to include. Illness, operation, court and loss are off until you choose them.</p>
+<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. Choose the topics to include. Only marriage, children, home and money are on at first.</p>
 <div id="clientReadingLogicOutput"></div>
 <div class="controls">
   <label><input type="radio" name="readingMode" value="full" checked> Full truth</label>

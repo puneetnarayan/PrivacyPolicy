@@ -19,7 +19,7 @@ const EVENT_VERDICT_LOGIC_TEXT = [
   ['4. Score out of 100, in steps of 5: 80+ Excellent, 60-75 Good, 40-55 Average, 20-35 Bad, below 20 Worse.'],
   ['   For a bad event (loss, illness, operation) the score is turned round: 100 means well protected and 0 means high risk. So Excellent is always good news and Worse is always bad news.'],
   ['5. The decider limits the grade. A denied event can never score above Bad, a clean promise never below Good, and a promise with obstacles is never Excellent or Worse. For bad events these limits are mirrored.'],
-  ['6. Extra conditions: serious illness needs at least two of houses 6, 8 and 12. An operation needs the same, plus a link between the decider and Mars (it is Mars, is in the star or sub of Mars, or is a node acting for Mars).'],
+  ['6. Extra conditions: serious illness needs at least two of houses 6, 8 and 12. Job loss needs at least two of 1, 5, 9 and 12. Settling abroad needs at least two of 3, 9 and 12. An operation needs the same, plus a link between the decider and Mars (it is Mars, is in the star or sub of Mars, or is a node acting for Mars).'],
   [''],
   ['What is KP and what is this app: steps 1 and 2 are the standard KP cuspal sub lord rule. How well published KP sources support each list of houses is shown under "Rules for all events". The percentages, level weights and grade limits in steps 3 to 6 are this app\'s own choices and are not proven on real cases.'],
   ['The verdict depends on an accurate birth time. A few minutes can change the sub lord of a cusp, and with it the verdict.']
@@ -59,7 +59,8 @@ const VERDICT_ONLY_RULES = {
   money: { label: 'Money (comfort or poverty)', category: 'Finance', requiredHouses: [2, 6, 10, 11], supportingHouses: [], opposingHouses: [5, 8, 12], topicCuspHouse: 2 },
   monetary_loss: { label: 'Heavy Money Loss', category: 'Finance', requiredHouses: [5, 8, 12], supportingHouses: [], opposingHouses: [2, 6, 10, 11], topicCuspHouse: 12 },
   health_issue: { label: 'Serious Illness', category: 'Health', requiredHouses: [6, 8, 12], supportingHouses: [], opposingHouses: [1, 5, 11], topicCuspHouse: 6, minRequired: 2 },
-  operation: { label: 'Operation', category: 'Health', requiredHouses: [6, 8, 12], supportingHouses: [], opposingHouses: [1, 5, 11], topicCuspHouse: 8, minRequired: 2, mustLink: 'Mars' }
+  operation: { label: 'Operation', category: 'Health', requiredHouses: [6, 8, 12], supportingHouses: [], opposingHouses: [1, 5, 11], topicCuspHouse: 8, minRequired: 2, mustLink: 'Mars' },
+  job_loss: { label: 'Job Loss', category: 'Career', requiredHouses: [1, 5, 9, 12], supportingHouses: [], opposingHouses: [2, 6, 10, 11], topicCuspHouse: 10, minRequired: 2 }
 };
 
 // Events the engine judges. Houses and main cusp come from eventRules.js or
@@ -124,9 +125,89 @@ const VERDICT_EVENTS = {
     earliestAge: 0,
     givingText: 'illness or injury (6th), surgery or a crisis (8th) and hospital (12th)',
     denyingText: 'a strong body (1st), recovery (5th) and getting well (11th)',
-    basis: 'Weakest of the eight. Sources agree that 6, 8, 12 act together, but differ on whether Mars must be involved. One source uses the 8th cusp, for accidents and injuries.'
+    basis: 'Weak. Sources agree that 6, 8, 12 act together, but differ on whether Mars must be involved. One source uses the 8th cusp, for accidents and injuries.'
+  },
+  job: {
+    subject: 'a job',
+    earliestAge: 18,
+    givingText: 'income (2nd), service (6th), profession (10th) and gains (11th)',
+    denyingText: 'the break from service (5th), setbacks (8th) and loss (12th)',
+    basis: 'Sources agree on 2, 6, 10, 11. Most read the 10th cusp first, and some the 6th. Only one source was found for 5, 8, 12 as denial.'
+  },
+  promotion: {
+    subject: 'a promotion',
+    earliestAge: 18,
+    givingText: 'income (2nd), service (6th), status (10th) and gains (11th)',
+    denyingText: 'the break from service (5th), setbacks (8th) and loss (12th)',
+    basis: 'Sources agree on 2, 6, 10, 11. Only one source was found for the 11th cusp as the decider. The denying houses are taken from the job rule.',
+    condition: 'This applies only to someone who has a job.'
+  },
+  job_change: {
+    subject: 'a change of job',
+    earliestAge: 18,
+    givingText: 'a move (3rd), leaving service (5th) and leaving the present post (9th)',
+    denyingText: 'the 12th house from each of those: 2nd, 4th and 8th',
+    basis: 'Weakest of all. Sources contradict each other: 3, 5, 9 in one, 3, 10, 12 in another. The denying houses and the 6th cusp are this app\'s own choice.',
+    condition: 'This judges only whether a change happens. It does not say whether the new job is better.'
+  },
+  job_loss: {
+    subject: 'job loss',
+    risk: true,
+    earliestAge: 18,
+    givingText: 'leaving status (1st), leaving service (5th), leaving the post (9th) and loss (12th)',
+    denyingText: 'income (2nd), service (6th), profession (10th) and gains (11th)',
+    basis: 'One source gives 1, 5, 9, 12, also for retirement, suspension and long leave. The 10th cusp and needing two of the four houses are this app\'s own choice.',
+    condition: 'This applies only to someone who has a job. The same houses also show retirement or long leave.'
+  },
+  business: {
+    subject: 'success in business',
+    earliestAge: 18,
+    givingText: 'income (2nd), trade and partners (7th), profession (10th) and gains (11th)',
+    denyingText: 'service instead of business (6th), setbacks (8th) and loss (12th)',
+    basis: 'Sources agree on 2, 7, 10, 11. One uses the 7th cusp for gain in business. 6 as unfavourable is found; 8 and 12 were not found for business, and one source gives 1, 5, 9 instead.',
+    condition: 'This applies only to someone who runs or starts a business.'
+  },
+  education: {
+    subject: 'success in education',
+    earliestAge: 15,
+    givingText: 'schooling (4th), higher learning (9th) and success (11th)',
+    denyingText: 'low marks or leaving school (3rd), setbacks (8th) and breaks (12th)',
+    basis: 'Sources agree on 4, 9, 11 and the 4th cusp, and on 8 and 12 for breaks. 3 is found only for low marks.'
+  },
+  higher_education: {
+    subject: 'higher education',
+    earliestAge: 17,
+    givingText: 'schooling (4th), higher learning (9th) and success (11th)',
+    denyingText: 'low marks or leaving school (3rd), setbacks (8th) and breaks (12th)',
+    basis: 'Sources agree on 4, 9, 11 and the 9th cusp. One gives 6, 9, 11. The denying houses are taken from the education rule.'
+  },
+  competitive_examination: {
+    subject: 'success in competitive exams',
+    earliestAge: 15,
+    givingText: 'intellect (5th), beating competitors (6th), higher learning (9th) and success (11th)',
+    denyingText: 'low marks (3rd), setbacks (8th) and loss (12th)',
+    basis: 'Weak. Only one general astrology article, not a KP one, gives 5, 6, 9, 11 for these exams. The 9th cusp and the denying houses are this app\'s own choice.',
+    condition: 'This applies only to someone who sits such an exam.'
+  },
+  foreign_travel: {
+    subject: 'travel abroad',
+    earliestAge: 0,
+    givingText: 'journeys (3rd), long journeys (9th) and foreign places (12th)',
+    denyingText: 'family roots (2nd) and home (4th)',
+    basis: 'Sources agree on 3, 9, 12, the 12th cusp, and 4 as the main obstacle. Only one source was found for 2.',
+    condition: 'The grade shows how strongly the chart points to it, not whether it is good for the native.'
+  },
+  foreign_settlement: {
+    subject: 'a life settled abroad',
+    earliestAge: 18,
+    givingText: 'leaving home (3rd), long journeys (9th) and foreign places (12th)',
+    denyingText: 'staying near one\'s own place (1st), home (4th) and service at home (6th)',
+    basis: 'Sources agree on 3, 9, 12, the 12th cusp, and 4 as denial. Only one source was found for 1 and 6. Needing two of the three houses is this app\'s own choice.',
+    condition: 'The grade shows how strongly the chart points to it, not whether it is good for the native.'
   }
 };
+
+const VERDICT_CATEGORIES = [...new Set(Object.keys(VERDICT_EVENTS).map(k => verdictRule(k).category))];
 
 function verdictRule(eventKey) {
   return EVENT_RULES[eventKey] || VERDICT_ONLY_RULES[eventKey];
@@ -221,7 +302,7 @@ function ordinal(n) {
   return n + suffix;
 }
 
-function verdictSummary(statusKey, score, decider, eventDef, text, mainCusp) {
+function verdictSummary(statusKey, score, decider, eventDef, text, mainCusp, unmet) {
   const list = hs => hs.map(h => h.house).join(', ');
   const who = `${decider.planet}, the sub lord of the ${ordinal(mainCusp)} cusp,`;
   if (statusKey === 'promised') {
@@ -229,6 +310,9 @@ function verdictSummary(statusKey, score, decider, eventDef, text, mainCusp) {
   }
   if (statusKey === 'denied') {
     return `The chart denies ${text.subject}. ${who} signifies only the denying house(s) ${list(decider.denying)} and none of the giving houses (${eventDef.requiredHouses.join(', ')}). By the KP rule, no dasha period can give an event the chart does not promise.`;
+  }
+  if (unmet.length) {
+    return `The chart does not clearly indicate ${text.subject}. ${who} signifies the giving house(s) ${list(decider.giving)}, but that is not enough: ${unmet.join(', and ')}.`;
   }
   if (statusKey === 'none') {
     return `The chart does not clearly indicate ${text.subject}. ${who} signifies neither the giving houses (${eventDef.requiredHouses.join(', ')}) nor the denying houses (${eventDef.opposingHouses.join(', ')}).`;

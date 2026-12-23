@@ -43,7 +43,7 @@ function compareOldAndNewRules(birthUtc, latitude, longitude, onDate) {
   const topicsBefore = analyzeAllLifeTopics(before.significators, null);
   const topicsAfter = analyzeAllLifeTopics(after.significators, null);
   const otherTopics = Object.keys(LIFE_TOPICS)
-    .filter(key => !hasVerdictRule(key))
+    .filter(key => key !== 'marriage') // marriage has its own column
     .map(key => ({ label: LIFE_TOPICS[key].label, before: topicsBefore[key].verdict, after: topicsAfter[key].verdict }))
     .filter(t => t.before !== t.after);
 

@@ -26,9 +26,9 @@ const EVENT_RULES = {
   separation_divorce: { label: 'Separation / Divorce', category: 'Relationships', requiredHouses: [1, 6, 10], supportingHouses: [12], opposingHouses: [2, 7, 11], topicCuspHouse: 6 },
 
   // --- Career ---
-  job: { label: 'Job', category: 'Career', requiredHouses: [2, 6, 10, 11], supportingHouses: [], opposingHouses: [5, 8, 12], topicCuspHouse: 6 },
-  job_change: { label: 'Job Change', category: 'Career', requiredHouses: [3, 6, 10, 11], supportingHouses: [], opposingHouses: [4, 8], topicCuspHouse: 6 },
-  promotion: { label: 'Promotion', category: 'Career', requiredHouses: [2, 6, 10, 11], supportingHouses: [], opposingHouses: [5, 8, 12], topicCuspHouse: 10 },
+  job: { label: 'Job', category: 'Career', requiredHouses: [2, 6, 10, 11], supportingHouses: [], opposingHouses: [5, 8, 12], topicCuspHouse: 10 },
+  job_change: { label: 'Job Change', category: 'Career', requiredHouses: [3, 5, 9], supportingHouses: [], opposingHouses: [2, 4, 8], topicCuspHouse: 6 },
+  promotion: { label: 'Promotion', category: 'Career', requiredHouses: [2, 6, 10, 11], supportingHouses: [], opposingHouses: [5, 8, 12], topicCuspHouse: 11 },
   transfer: { label: 'Transfer', category: 'Career', requiredHouses: [3, 6, 10, 12], supportingHouses: [], opposingHouses: [4], topicCuspHouse: 3 },
   retirement: { label: 'Retirement', category: 'Career', requiredHouses: [10, 12], supportingHouses: [4], opposingHouses: [6], topicCuspHouse: 10 },
   business: { label: 'Business', category: 'Career', requiredHouses: [2, 7, 10, 11], supportingHouses: [], opposingHouses: [6, 8, 12], topicCuspHouse: 7 },
@@ -47,10 +47,10 @@ const EVENT_RULES = {
   vehicle_purchase: { label: 'Vehicle Purchase', category: 'Property', requiredHouses: [4, 11], supportingHouses: [3], opposingHouses: [8, 12], topicCuspHouse: 4 },
 
   // --- Education ---
-  education: { label: 'Education', category: 'Education', requiredHouses: [4, 5, 9, 11], supportingHouses: [], opposingHouses: [3, 8, 12], topicCuspHouse: 4 },
+  education: { label: 'Education', category: 'Education', requiredHouses: [4, 9, 11], supportingHouses: [5], opposingHouses: [3, 8, 12], topicCuspHouse: 4 },
   examination: { label: 'Examination', category: 'Education', requiredHouses: [4, 5, 11], supportingHouses: [9], opposingHouses: [8, 12], topicCuspHouse: 4 },
-  higher_education: { label: 'Higher Education', category: 'Education', requiredHouses: [5, 9, 11], supportingHouses: [4], opposingHouses: [3, 8, 12], topicCuspHouse: 9 },
-  competitive_examination: { label: 'Competitive Examination', category: 'Education', requiredHouses: [5, 9, 11], supportingHouses: [10], opposingHouses: [8, 12], topicCuspHouse: 9 },
+  higher_education: { label: 'Higher Education', category: 'Education', requiredHouses: [4, 9, 11], supportingHouses: [5], opposingHouses: [3, 8, 12], topicCuspHouse: 9 },
+  competitive_examination: { label: 'Competitive Examination', category: 'Education', requiredHouses: [5, 6, 9, 11], supportingHouses: [10], opposingHouses: [3, 8, 12], topicCuspHouse: 9 },
 
   // --- Family ---
   childbirth: { label: 'Childbirth', category: 'Family', requiredHouses: [2, 5, 11], supportingHouses: [9], opposingHouses: [1, 4, 10], topicCuspHouse: 5 },
@@ -58,8 +58,8 @@ const EVENT_RULES = {
   family_event: { label: 'Family Event', category: 'Family', requiredHouses: [2, 4, 11], supportingHouses: [], opposingHouses: [6, 8, 12], topicCuspHouse: 4 },
 
   // --- Travel ---
-  foreign_travel: { label: 'Foreign Travel', category: 'Travel', requiredHouses: [3, 9, 12], supportingHouses: [], opposingHouses: [4], topicCuspHouse: 12 },
-  foreign_settlement: { label: 'Foreign Settlement', category: 'Travel', requiredHouses: [4, 9, 12], supportingHouses: [], opposingHouses: [], topicCuspHouse: 12 },
+  foreign_travel: { label: 'Foreign Travel', category: 'Travel', requiredHouses: [3, 9, 12], supportingHouses: [], opposingHouses: [2, 4], topicCuspHouse: 12 },
+  foreign_settlement: { label: 'Foreign Settlement', category: 'Travel', requiredHouses: [3, 9, 12], supportingHouses: [], opposingHouses: [1, 4, 6], topicCuspHouse: 12, minRequired: 2 },
   long_distance_travel: { label: 'Long-Distance Travel', category: 'Travel', requiredHouses: [3, 9, 12], supportingHouses: [], opposingHouses: [4], topicCuspHouse: 3 },
 
   // --- Legal ---

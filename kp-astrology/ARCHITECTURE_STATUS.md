@@ -805,6 +805,21 @@ clear what's real vs. deferred at any point.
   4,000 random charts where the event is promised or the risk is shown:
   marriage 80%, child 81%, home 82%, court 79%, money 92%, loss 83%,
   illness 35%, operation 11%.
+- **Career, education and travel** (`verdictEngine.js`): job, promotion, job
+  change, job loss (a risk), business, education, higher education, competitive
+  exams, travel abroad, settling abroad. Same caution as above: read from web
+  search summaries, not primary KP text, and not tested on any real person.
+  Changed in `eventRules.js`, so Event Timing, Horary and Event Analysis change
+  too: job is judged from the 10th cusp (was 6th) and promotion from the 11th
+  (was 10th); job change is 3, 5, 9 against 2, 4, 8 (was 3, 6, 10, 11 against
+  4, 8); education is 4, 9, 11 with 5 as support (5 was required); higher
+  education is 4, 9, 11 with 5 as support (was 5, 9, 11 with 4 as support);
+  exams are 5, 6, 9, 11 against 3, 8, 12 (was 5, 9, 11 against 8, 12); travel
+  is also denied by 2; settling abroad is two of 3, 9, 12 against 1, 4, 6 (was
+  4, 9, 12 with nothing against). Share of 3,000 random charts where the event
+  is promised or the risk is shown: job 92%, promotion 91%, job change 83%,
+  job loss 56%, business 89%, education 79%, higher education 79%, exams 91%,
+  travel 81%, settling abroad 37%.
 - **Not done yet**: rules for the remaining events, the Event Timing tab (still the old
   scoring), testing on real cases.
 
