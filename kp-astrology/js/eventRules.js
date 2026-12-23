@@ -41,7 +41,7 @@ const EVENT_RULES = {
   debt_recovery: { label: 'Debt Recovery', category: 'Finance', requiredHouses: [2, 6, 11], supportingHouses: [], opposingHouses: [12], topicCuspHouse: 6 },
 
   // --- Property ---
-  property_purchase: { label: 'Property Purchase', category: 'Property', requiredHouses: [4, 11], supportingHouses: [2], opposingHouses: [8, 12], topicCuspHouse: 4 },
+  property_purchase: { label: 'Property Purchase', category: 'Property', requiredHouses: [4, 11, 12], supportingHouses: [2], opposingHouses: [3, 10], topicCuspHouse: 4 },
   property_sale: { label: 'Property Sale', category: 'Property', requiredHouses: [4, 11], supportingHouses: [2, 10], opposingHouses: [4], topicCuspHouse: 4 },
   house_construction: { label: 'House Construction', category: 'Property', requiredHouses: [4, 11], supportingHouses: [12], opposingHouses: [8], topicCuspHouse: 4 },
   vehicle_purchase: { label: 'Vehicle Purchase', category: 'Property', requiredHouses: [4, 11], supportingHouses: [3], opposingHouses: [8, 12], topicCuspHouse: 4 },
@@ -53,7 +53,7 @@ const EVENT_RULES = {
   competitive_examination: { label: 'Competitive Examination', category: 'Education', requiredHouses: [5, 9, 11], supportingHouses: [10], opposingHouses: [8, 12], topicCuspHouse: 9 },
 
   // --- Family ---
-  childbirth: { label: 'Childbirth', category: 'Family', requiredHouses: [2, 5, 11], supportingHouses: [9], opposingHouses: [1, 4, 12], topicCuspHouse: 5 },
+  childbirth: { label: 'Childbirth', category: 'Family', requiredHouses: [2, 5, 11], supportingHouses: [9], opposingHouses: [1, 4, 10], topicCuspHouse: 5 },
   marriage_of_child: { label: 'Marriage of Child', category: 'Family', requiredHouses: [2, 5, 11], supportingHouses: [7, 9], opposingHouses: [6, 12], topicCuspHouse: 5 },
   family_event: { label: 'Family Event', category: 'Family', requiredHouses: [2, 4, 11], supportingHouses: [], opposingHouses: [6, 8, 12], topicCuspHouse: 4 },
 
@@ -64,7 +64,7 @@ const EVENT_RULES = {
 
   // --- Legal ---
   litigation: { label: 'Litigation', category: 'Legal', requiredHouses: [6, 7], supportingHouses: [10, 11], opposingHouses: [12], topicCuspHouse: 6 },
-  court_result: { label: 'Court Result', category: 'Legal', requiredHouses: [6, 7, 11], supportingHouses: [10], opposingHouses: [8, 12], topicCuspHouse: 6 },
+  court_result: { label: 'Winning a Court Case', category: 'Legal', requiredHouses: [1, 6, 11], supportingHouses: [10], opposingHouses: [7, 8, 12], topicCuspHouse: 6 },
   legal_settlement: { label: 'Legal Settlement', category: 'Legal', requiredHouses: [6, 7, 11], supportingHouses: [], opposingHouses: [8, 12], topicCuspHouse: 6 }
 };
 

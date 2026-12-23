@@ -143,6 +143,7 @@
   .client-sheet h3 { margin: 18px 0 4px; }
   .client-sheet h4 { margin: 14px 0 2px; }
   .client-sheet p { margin: 0 0 8px; }
+  .link-button { background: none; border: 0; padding: 0; font: inherit; color: #1a4fa3; text-decoration: underline; cursor: pointer; }
   .practitioner-only { border: 2px dashed #b8860b; border-radius: 8px; padding: 4px 16px 12px; margin-top: 20px; }
   /* Printing from the Client Reading tab prints the client's page only. */
   @media print {
@@ -687,8 +688,9 @@
 
 <div class="tab-panel" id="tabEventVerdict">
 <h2>Event Verdict</h2>
-<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. Uses the chart loaded in Chart &amp; Analysis. Marriage is the first event; the others follow once you have checked it.</p>
+<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. For bad events (loss, illness, operation) the answer is a risk, and a high score means well protected. Uses the chart loaded in Chart &amp; Analysis.</p>
 <div id="eventVerdictLogicOutput"></div>
+<div id="verdictOverviewOutput"></div>
 <div class="controls">
   <label>Event: <select id="eventVerdictSelect"></select></label>
   <label>Birth time could be wrong by:
@@ -719,21 +721,16 @@
 
 <div class="tab-panel" id="tabClientReading">
 <h2>Client Reading</h2>
-<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. It covers marriage only for now, because that is the only event with a finished rule.</p>
+<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. Choose the topics to include. Illness, operation, court and loss are off until you choose them.</p>
 <div id="clientReadingLogicOutput"></div>
 <div class="controls">
   <label><input type="radio" name="readingMode" value="full" checked> Full truth</label>
   <label><input type="radio" name="readingMode" value="mellow"> Mellowed</label>
   <label>Client name: <input type="text" id="readingName" placeholder="optional"></label>
-  <label>Client is:
-    <select id="readingMarital">
-      <option value="never" selected>never married</option>
-      <option value="married">married now or before</option>
-    </select>
-  </label>
   <label>Birth time could be wrong by: <select id="readingTimeRange"></select></label>
   <label><input type="checkbox" id="readingDates"> Include dates (unproven)</label>
 </div>
+<fieldset id="readingTopics"><legend>Topics to include</legend></fieldset>
 <div class="controls">
   <button id="copyReadingBtn">Copy text</button>
   <button id="printReadingBtn">Print or save as PDF</button>

@@ -19,9 +19,9 @@ const EVENT_ANALYSIS_LOGIC_TEXT = [
 // Children/Health categories the original request named. eventRules.js is
 // NOT edited — this is a separate object, merged at read time below.
 const EXTRA_EVENT_RULES = {
-  conception: { label: 'Conception', category: 'Children', requiredHouses: [2, 5, 11], supportingHouses: [9], opposingHouses: [1, 4, 12], topicCuspHouse: 5 },
+  conception: { label: 'Conception', category: 'Children', requiredHouses: [2, 5, 11], supportingHouses: [9], opposingHouses: [1, 4, 10], topicCuspHouse: 5 },
   child_education: { label: "Child's Education", category: 'Children', requiredHouses: [2, 4, 5, 11], supportingHouses: [9], opposingHouses: [3, 8, 12], topicCuspHouse: 5 },
-  health_issue: { label: 'Health Issue', category: 'Health', requiredHouses: [6, 8, 12], supportingHouses: [], opposingHouses: [1, 5, 11], topicCuspHouse: 6 },
+  health_issue: { ...VERDICT_ONLY_RULES.health_issue, label: 'Health Issue' },
   hospitalization: { label: 'Hospitalization', category: 'Health', requiredHouses: [6, 8, 12], supportingHouses: [], opposingHouses: [1], topicCuspHouse: 8 },
   recovery: { label: 'Recovery', category: 'Health', requiredHouses: [1, 6, 11], supportingHouses: [5], opposingHouses: [8, 12], topicCuspHouse: 6 }
 };

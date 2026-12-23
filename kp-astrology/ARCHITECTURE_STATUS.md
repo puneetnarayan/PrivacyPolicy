@@ -788,8 +788,24 @@ clear what's real vs. deferred at any point.
   test figures but never turns a no into a yes or drops an obstacle; what it
   changed is listed in a practitioner-only box that is not copied or printed.
   An Unsafe birth time withholds the yes/no in both. Dates are off by default.
-  Marriage only: a new event needs its own entry in `CLIENT_READING_TEXT`.
-- **Not done yet**: other events' rules, the Event Timing tab (still the old
+  Never gives a client dates for illness or operations. Topics left out are
+  listed for the practitioner. A new event needs an entry in
+  `CLIENT_READING_TEXT` as well as in `VERDICT_EVENTS`.
+- **Rules for eight events** (`verdictEngine.js`): marriage, childbirth, home,
+  court win, money/poverty, heavy loss, serious illness, operation. The last
+  three are risks (`risk: true`): requiredHouses bring the event, and the score
+  is turned round so 100 is always good for the native. House lists live in
+  `eventRules.js`, or in `VERDICT_ONLY_RULES` for events the older tabs lack.
+  Corrected in `eventRules.js`, which also changes Event Timing, Horary and
+  Event Analysis: home is 4, 11, 12 against 3, 10 (was 4, 11 against 8, 12);
+  court win is 1, 6, 11 against 7, 8, 12 (was 6, 7, 11 against 8, 12);
+  childbirth is denied by 1, 4, 10 (was 1, 4, 12). How well sources back each
+  rule is in the `basis` field and on screen: web search summaries only, no
+  primary KP text read. Only marriage has any test on real people. Share of
+  4,000 random charts where the event is promised or the risk is shown:
+  marriage 80%, child 81%, home 82%, court 79%, money 92%, loss 83%,
+  illness 35%, operation 11%.
+- **Not done yet**: rules for the remaining events, the Event Timing tab (still the old
   scoring), testing on real cases.
 
 ## Deferred (by your explicit decision, not overlooked)

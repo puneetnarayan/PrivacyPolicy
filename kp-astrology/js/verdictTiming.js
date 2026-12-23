@@ -6,8 +6,8 @@
 const VERDICT_TIMING_LOGIC_TEXT = [
   ['When — Logic and Sequence'],
   [''],
-  ['1. GATE: dates are given only if the verdict is "Promised" or "Promised, with obstacles". A dasha cannot give what the chart does not promise.'],
-  ['2. DASHA FIRST: every dasha / bhukti / antara period in the search range is tested. All three lords must signify at least one giving house (2, 7 or 11 for marriage), otherwise the period is dropped.'],
+  ['1. GATE: dates are given only if the verdict is "Promised" or "Promised, with obstacles" (for a bad event: "Risk shown" or "Risk, with protection"). A dasha cannot give what the chart does not promise.'],
+  ['2. DASHA FIRST: every dasha / bhukti / antara period in the search range is tested. All three lords must signify at least one giving house (2, 7 or 11 for marriage), otherwise the period is dropped. For a bad event the giving houses are the risk houses, so a strong period is a bad one.'],
   ['3. FITNESS of each lord = how strongly it signifies the giving houses (levels A = 4, B = 3, C = 2, D = 1, full strength at 8) x the share of its links that give rather than deny.'],
   ['4. PERIOD SCORE = dasha lord 25%, bhukti lord 40%, antara lord 35%, multiplied by the share of the giving houses that the three lords cover together.'],
   ['5. TRANSITS NARROW: inside each period, Jupiter (30%), the Sun (30%), the bhukti lord (20%) and the antara lord (20%) are followed through the stars, and each counts by the fitness of the star\'s lord. The best two weeks are shown as the strongest stretch.'],
@@ -135,7 +135,7 @@ function findEventWindows(eventKey, chart, dasha, birthUtc, fromDate, toDate) {
 // Where a known event date falls among all periods between two ages: the share
 // of days whose period scored LOWER (ties count half). Chance alone gives 50.
 function rankKnownDate(eventKey, chart, dasha, birthUtc, knownDate, toAge) {
-  const eventDef = EVENT_RULES[eventKey];
+  const eventDef = verdictRule(eventKey);
   const fitness = eventFitnessByPlanet(eventDef, chart.planets, chart.significators);
   const periods = scoreDashaPeriods(eventDef, fitness, dasha);
   const hit = periods.find(p => knownDate >= p.start && knownDate < p.end);
