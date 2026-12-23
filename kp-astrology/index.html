@@ -139,6 +139,16 @@
   .verdict-average   { background-color: #fff9db; border-left-color: #b8860b; }
   .verdict-bad       { background-color: #ffe5d0; border-left-color: #c75300; }
   .verdict-worse     { background-color: #fbd5d5; border-left-color: #a31515; }
+  .client-sheet { background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: 20px 28px; max-width: 760px; line-height: 1.55; }
+  .client-sheet h3 { margin: 18px 0 4px; }
+  .client-sheet h4 { margin: 14px 0 2px; }
+  .client-sheet p { margin: 0 0 8px; }
+  .practitioner-only { border: 2px dashed #b8860b; border-radius: 8px; padding: 4px 16px 12px; margin-top: 20px; }
+  /* Printing from the Client Reading tab prints the client's page only. */
+  @media print {
+    body.print-reading > *:not(#tabClientReading), body.print-reading #tabClientReading > *:not(#clientReadingSheet) { display: none !important; }
+    body.print-reading .client-sheet { border: 0; padding: 0; max-width: none; }
+  }
   .verdict-limits { background: #f4f4f4; border-radius: 6px; padding: 8px 12px; }
   .muted { color: #666; font-size: 0.9em; }
 </style>
@@ -151,6 +161,7 @@
 <div class="tab-strip">
   <button class="tab-button active" id="tabBtnMain" data-tab="tabMain">Chart &amp; Analysis</button>
   <button class="tab-button" id="tabBtnEventVerdict" data-tab="tabEventVerdict">Event Verdict</button>
+  <button class="tab-button" id="tabBtnClientReading" data-tab="tabClientReading">Client Reading</button>
   <button class="tab-button" id="tabBtnTransit" data-tab="tabTransit">Live Transit Table</button>
   <button class="tab-button" id="tabBtnRectify" data-tab="tabRectify">Birth Time Rectification</button>
   <button class="tab-button" id="tabBtnEventTiming" data-tab="tabEventTiming">Event Timing</button>
@@ -682,6 +693,7 @@
   <label>Event: <select id="eventVerdictSelect"></select></label>
   <label>Birth time could be wrong by:
     <select id="birthTimeRange">
+      <option value="1">1 minute</option>
       <option value="2">2 minutes</option>
       <option value="5" selected>5 minutes</option>
       <option value="10">10 minutes</option>
@@ -703,6 +715,32 @@
 <div id="eventVerdictOutput"></div>
 <div id="birthTimeCheckOutput"></div>
 <div id="verdictTimingOutput"></div>
+</div>
+
+<div class="tab-panel" id="tabClientReading">
+<h2>Client Reading</h2>
+<p>A plain-language reading to give to the client, from the chart loaded in Chart &amp; Analysis. It covers marriage only for now, because that is the only event with a finished rule.</p>
+<div id="clientReadingLogicOutput"></div>
+<div class="controls">
+  <label><input type="radio" name="readingMode" value="full" checked> Full truth</label>
+  <label><input type="radio" name="readingMode" value="mellow"> Mellowed</label>
+  <label>Client name: <input type="text" id="readingName" placeholder="optional"></label>
+  <label>Client is:
+    <select id="readingMarital">
+      <option value="never" selected>never married</option>
+      <option value="married">married now or before</option>
+    </select>
+  </label>
+  <label>Birth time could be wrong by: <select id="readingTimeRange"></select></label>
+  <label><input type="checkbox" id="readingDates"> Include dates (unproven)</label>
+</div>
+<div class="controls">
+  <button id="copyReadingBtn">Copy text</button>
+  <button id="printReadingBtn">Print or save as PDF</button>
+  <span id="readingStatus" class="muted" role="status"></span>
+</div>
+<div id="clientReadingSheet" class="client-sheet"></div>
+<div id="clientReadingNotes"></div>
 </div>
 
 <div class="tab-panel" id="tabSettings">
@@ -753,6 +791,7 @@
 <script src="js/verdictEngine.js"></script>
 <script src="js/verdictTiming.js"></script>
 <script src="js/birthTimeSensitivity.js"></script>
+<script src="js/clientReading.js"></script>
 <script src="js/engineComparison.js"></script>
 <script src="js/eventTimingEngine.js"></script>
 <script src="js/horaryTable.js"></script>

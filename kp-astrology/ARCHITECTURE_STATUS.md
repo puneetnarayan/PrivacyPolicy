@@ -783,9 +783,14 @@ clear what's real vs. deferred at any point.
   only while the tab is open and only for generated charts. On 300 random
   charts (marriage), Firm / Strength uncertain / Unsafe was 46/33/21% at 2 min,
   12/48/41% at 5 min, 2/41/57% at 10 min, 1/28/71% at 15 min.
+- **Client Reading** (`clientReading.js`): every sentence is stored in a full
+  and a mellowed wording, side by side. Mellowed may drop the grade, score and
+  test figures but never turns a no into a yes or drops an obstacle; what it
+  changed is listed in a practitioner-only box that is not copied or printed.
+  An Unsafe birth time withholds the yes/no in both. Dates are off by default.
+  Marriage only: a new event needs its own entry in `CLIENT_READING_TEXT`.
 - **Not done yet**: other events' rules, the Event Timing tab (still the old
-  scoring), Client Reading
-  tab (full/mellowed), testing on real cases.
+  scoring), testing on real cases.
 
 ## Deferred (by your explicit decision, not overlooked)
 
