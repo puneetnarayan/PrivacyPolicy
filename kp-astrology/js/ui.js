@@ -153,6 +153,8 @@ function init() {
   initSettingsTab();
   checkForUpdatesIfDue(showUpdatePopup);
   initEngineStatusBadge();
+  // The login exists only on the hosted site (middleware.js).
+  el('logoutLink').hidden = location.protocol !== 'https:';
 }
 
 function initEngineStatusBadge() {
@@ -2196,10 +2198,12 @@ function renderRulesComparison() {
 
 // === Event Verdict ===
 function initEventVerdictTab() {
-  el('eventVerdictLogicOutput').innerHTML = renderLogicDetails(EVENT_VERDICT_LOGIC_TEXT);
+  el('eventVerdictLogicOutput').innerHTML = renderLogicDetails(EVENT_VERDICT_LOGIC_TEXT) + renderLogicDetails(VERDICT_TIMING_LOGIC_TEXT);
   el('eventVerdictSelect').innerHTML = Object.keys(VERDICT_EVENTS)
     .map(key => `<option value="${key}">${EVENT_RULES[key].label}</option>`).join('');
   el('eventVerdictSelect').addEventListener('change', renderEventVerdictTab);
+  el('verdictFromDate').value = new Date().toISOString().slice(0, 10);
+  ['verdictFromDate', 'verdictYears', 'verdictKnownDate'].forEach(id => el(id).addEventListener('change', renderVerdictTiming));
 }
 
 function currentVerdict(eventKey) {
@@ -2212,7 +2216,7 @@ function currentVerdict(eventKey) {
 // two different answers for the same event are never left unexplained.
 function verdictOverrideHtml(eventKey) {
   const v = currentVerdict(eventKey);
-  return v ? `<p class="verdict-note ${v.grade.css}"><strong>Event Verdict: ${v.statusLabel} — ${v.grade.label} (${v.score}/100).</strong> This overrides the older check below. See the Event Verdict tab for the reasons.</p>` : '';
+  return v ? `<p class="verdict-note ${v.grade.css}"><strong>Event Verdict: ${v.statusLabel} — ${v.grade.label} (${v.score}/100).</strong> This overrides the older check and any dates below. See the Event Verdict tab for the reasons and dates.</p>` : '';
 }
 
 function verdictHouseCell(list) {
@@ -2222,6 +2226,7 @@ function verdictHouseCell(list) {
 }
 
 function renderEventVerdictTab() {
+  renderVerdictTiming();
   const chart = buildMethodologyChartData();
   if (!chart) { el('eventVerdictOutput').innerHTML = noChartLoadedHtml('Event Verdict'); return; }
   const v = currentVerdict(el('eventVerdictSelect').value);
@@ -2248,8 +2253,87 @@ function renderEventVerdictTab() {
   if (v.unlimitedScore !== v.score) {
     html += `<p>The four checks alone come to ${v.unlimitedScore}. The score is held at ${v.score} because the decider's answer is "${v.statusLabel}".</p>`;
   }
-  html += '<p class="verdict-limits"><strong>Before you use this with a client:</strong> it answers whether, not when. The Event Timing tab still uses the older scoring, so do not give dates from it yet. The grading has not been checked against real cases, and a birth time wrong by a few minutes can change the verdict.</p>';
   el('eventVerdictOutput').innerHTML = html;
+}
+
+const formatDay = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+function timingLordsHtml(w) {
+  return ['Dasha', 'Bhukti', 'Antara'].map((role, i) => {
+    const f = w.lordDetails[i];
+    const list = hs => hs.map(h => `${h.house} (${h.reason})`).join('; ') || 'none';
+    return `<strong>${role} ${f.planet}</strong><br>For: ${list(f.giving)}<br>Against: ${list(f.denying)}`;
+  }).join('<br>');
+}
+
+function timingWindowRow(w, rank, birthUtc) {
+  const age = ageBreakdown(birthUtc, w.start);
+  const s = w.stretch;
+  return `<tr><td>${rank}</td><td><strong>${formatDay(w.start)} to ${formatDay(w.end)}</strong><br><span class="muted">age ${age.years}y ${age.months}m at start</span></td>` +
+    `<td>${Object.values(w.lords).join(' / ')}</td><td>${w.band.label} (${w.score})</td>` +
+    `<td>${s ? `${formatDay(s.start)} to ${formatDay(s.end)}` : '—'}</td>` +
+    `<td><details><summary>Covers ${w.covered.join(', ')}</summary>${timingLordsHtml(w)}</details></td></tr>`;
+}
+
+// The "when" part of the Event Verdict tab (see verdictTiming.js).
+function renderVerdictTiming() {
+  const out = el('verdictTimingOutput');
+  const chart = buildMethodologyChartData();
+  const moonLon = parseFloat(el('moonLongitude').value);
+  const birthStr = el('birthDateTime').value;
+  if (!chart) { out.innerHTML = ''; return; }
+  if (isNaN(moonLon) || !birthStr) {
+    out.innerHTML = '<h3>When</h3><p>Dates need the Moon Longitude and Birth Date/Time (UTC) in the Chart &amp; Analysis tab.</p>';
+    return;
+  }
+
+  const eventKey = el('eventVerdictSelect').value;
+  const birthUtc = parseUtcField(birthStr);
+  const dasha = computeVimshottariDasha(moonLon, birthUtc, { levels: 3 });
+  const from = new Date((el('verdictFromDate').value || new Date().toISOString().slice(0, 10)) + 'T00:00:00Z');
+  const to = addYearsUtc(from, Number(el('verdictYears').value));
+  const result = findEventWindows(eventKey, chart, dasha, birthUtc, from, to);
+  if (!result) { out.innerHTML = ''; return; }
+
+  const subject = result.verdict.text.subject;
+  const SHOWN = 5;
+  let html = '<h3>When</h3>';
+  if (!result.allowed) {
+    html += `<p><strong>No dates given.</strong> The verdict is "${result.verdict.statusLabel}", and a dasha cannot give what the chart does not promise.</p>`;
+  } else if (!result.windows.length) {
+    html += `<p><strong>No window found</strong> between ${formatDay(from)} and ${formatDay(to)}. No period in this range has all three lords giving ${subject} strongly enough. Try a longer range.</p>`;
+  } else {
+    const best = result.windows[0];
+    html += `<p><strong>Strongest period for ${subject}: ${formatDay(best.start)} to ${formatDay(best.end)}</strong> (${best.band.label.toLowerCase()}, ${best.score}/100). ` +
+      `${result.windows.length} period(s) qualify between ${formatDay(result.searchStart)} and ${formatDay(to)}.</p>`;
+    const table = (list, offset) => '<div style="overflow-x:auto;"><table><thead><tr><th>Rank</th><th>Period</th><th>Dasha / Bhukti / Antara</th><th>Strength</th><th>Strongest stretch by transit</th><th>Houses and reasons</th></tr></thead><tbody>' +
+      list.map((w, i) => timingWindowRow(w, offset + i + 1, birthUtc)).join('') + '</tbody></table></div>';
+    html += table(result.windows.slice(0, SHOWN), 0);
+    if (result.windows.length > SHOWN) html += `<details><summary>Show the other ${result.windows.length - SHOWN}</summary>${table(result.windows.slice(SHOWN), SHOWN)}</details>`;
+    html += `<p>If the native is already married, these periods can mean a second marriage or other partnership matters. For this native, each minute of birth-time error moves every date by about ${dashaDaysPerBirthMinute(birthUtc).toFixed(1)} days.</p>`;
+  }
+
+  html += knownDateHtml(eventKey, chart, dasha, birthUtc);
+  html += '<p class="verdict-limits"><strong>Do not give clients these dates as firm predictions.</strong> In a first test on 19 famous people, using birth times recalled from published records, real wedding dates scored no better than random dates (average 47.5, where chance gives 50). The rule also said marriage was denied or not indicated for 4 of the 19, and all of them married. Test your own known cases with the "Actual date" box above.</p>';
+  out.innerHTML = html;
+}
+
+function knownDateHtml(eventKey, chart, dasha, birthUtc) {
+  const value = el('verdictKnownDate').value;
+  if (!value) return '';
+  const known = new Date(value + 'T12:00:00Z');
+  const toAge = Math.max(45, ageBreakdown(birthUtc, known) ? ageBreakdown(birthUtc, known).years + 1 : 0);
+  const k = rankKnownDate(eventKey, chart, dasha, birthUtc, known, toAge);
+  if (!k || known < addYearsUtc(birthUtc, VERDICT_EVENTS[eventKey].earliestAge)) {
+    return `<h3>Test against the actual date</h3><p>That date is outside the range the app can test (age ${VERDICT_EVENTS[eventKey].earliestAge} onwards).</p>`;
+  }
+  const reading = k.periodScore === 0
+    ? 'The rule rules this period out, so the app would have MISSED this event.'
+    : k.percentile >= 80 ? 'The app ranks this among the best periods. A hit.'
+      : k.percentile >= 50 ? 'Above average, but not a clear hit.' : 'Below average. A miss.';
+  return `<h3>Test against the actual date</h3><div class="output-box pastel-blue"><p><strong>${formatDay(known)}</strong> fell in ${Object.values(k.lords).join(' / ')}. ` +
+    `Its period scored higher than <strong>${Math.round(k.percentile)}%</strong> of the days between age ${VERDICT_EVENTS[eventKey].earliestAge} and ${toAge} (50% is what chance gives). ${reading}</p>` +
+    `<details><summary>Why</summary>${timingLordsHtml(k)}</details></div>`;
 }
 
 // Each life topic gets its own pastel-colored card, cycled through this list.

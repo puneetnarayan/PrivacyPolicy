@@ -145,6 +145,7 @@
 </head>
 <body>
 <h1>KP Astrology Analyzer</h1>
+<a id="logoutLink" href="/logout" hidden style="float:right;">Log out</a>
 <p id="engineStatusBadge" style="font-size:0.8em;color:#666;">Loading calculation engine...</p>
 
 <div class="tab-strip">
@@ -675,10 +676,23 @@
 
 <div class="tab-panel" id="tabEventVerdict">
 <h2>Event Verdict</h2>
-<p>Is the event promised in this chart? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Uses the chart loaded in Chart &amp; Analysis. Marriage is the first event; the others follow once you have checked it.</p>
+<p>Is the event promised in this chart, and when? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Dates are given only for an event the chart promises. Uses the chart loaded in Chart &amp; Analysis. Marriage is the first event; the others follow once you have checked it.</p>
 <div id="eventVerdictLogicOutput"></div>
-<div class="controls"><label>Event: <select id="eventVerdictSelect"></select></label></div>
+<div class="controls">
+  <label>Event: <select id="eventVerdictSelect"></select></label>
+  <label>Dates from: <input type="date" id="verdictFromDate"></label>
+  <label>Look ahead:
+    <select id="verdictYears">
+      <option value="5">5 years</option>
+      <option value="10" selected>10 years</option>
+      <option value="20">20 years</option>
+      <option value="40">40 years</option>
+    </select>
+  </label>
+  <label>Actual date, if it already happened (tests the app): <input type="date" id="verdictKnownDate"></label>
+</div>
 <div id="eventVerdictOutput"></div>
+<div id="verdictTimingOutput"></div>
 </div>
 
 <div class="tab-panel" id="tabSettings">
@@ -727,6 +741,7 @@
 <script src="js/rectification.js"></script>
 <script src="js/eventRules.js"></script>
 <script src="js/verdictEngine.js"></script>
+<script src="js/verdictTiming.js"></script>
 <script src="js/engineComparison.js"></script>
 <script src="js/eventTimingEngine.js"></script>
 <script src="js/horaryTable.js"></script>

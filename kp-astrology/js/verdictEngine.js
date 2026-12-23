@@ -3,7 +3,7 @@
 // final say, and grades the result on five levels. Opposing houses lower the
 // result, and "denied" is a possible answer.
 //
-// It does not judge WHEN. It reads significators.js output and the house
+// WHEN is judged separately, in verdictTiming.js. This file reads significators.js output and the house
 // groups in eventRules.js; no astronomical calculation happens here.
 
 const EVENT_VERDICT_LOGIC_TEXT = [
@@ -19,7 +19,7 @@ const EVENT_VERDICT_LOGIC_TEXT = [
   ['4. Score out of 100, in steps of 5: 80+ Excellent, 60-75 Good, 40-55 Average, 20-35 Bad, below 20 Worse.'],
   ['5. The decider limits the grade. A denied event can never score above Bad, a clean promise never below Good, and a promise with obstacles is never Excellent or Worse.'],
   [''],
-  ['What is KP and what is this app: steps 1 and 2 are the standard KP cuspal sub lord rule. The percentages, level weights and grade limits in steps 3 to 5 are this app\'s own choices and have not yet been checked against real cases.'],
+  ['What is KP and what is this app: steps 1 and 2 are the standard KP cuspal sub lord rule. The percentages, level weights and grade limits in steps 3 to 5 are this app\'s own choices and are not proven on real cases.'],
   ['The verdict depends on an accurate birth time. A few minutes can change the sub lord of a cusp, and with it the verdict.']
 ];
 
@@ -46,6 +46,7 @@ const VERDICT_STATUS = {
 const VERDICT_EVENTS = {
   marriage: {
     subject: 'marriage',
+    earliestAge: 18, // no dates are given before this age
     givingText: 'family (2nd), partnership (7th) and fulfilment (11th)',
     denyingText: 'staying single (1st), separation (6th) and distance from partnership (10th)'
   }

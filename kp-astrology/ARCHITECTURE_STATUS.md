@@ -763,8 +763,22 @@ clear what's real vs. deferred at any point.
   Topics, Event Analysis and Event Timing show it above their older check.
 - **Old vs New Rules** (`engineComparison.js`, button in Saved Natives): the
   only place the old rule is kept.
-- **Not done yet**: other events' rules, new dasha-first timing (Event Timing
-  still uses the old scoring), birth-time sensitivity check, Client Reading
+- **Marriage timing** (`verdictTiming.js`, "When" section of Event Verdict):
+  no dates unless promised; dasha/bhukti/antara lords must all signify a
+  giving house; transits only narrow the dates. "Actual date" tests a known
+  case. First back-test (19 public figures, birth times recalled from memory
+  and NOT verified against a source): mean percentile 47.5 (chance = 50), 10
+  weddings fell in periods the rule excludes (about 42% of days are excluded),
+  4 of 19 judged denied/not indicated. No evidence of predictive skill. Do
+  not tune weights on these 19 cases; use new verified ones.
+- **Website login** (`middleware.js`): Vercel Routing Middleware checks a
+  signed, HttpOnly 7-day cookie before any file is served. The login is a
+  salted hash in the Vercel variable `APP_LOGIN_HASH`; the repository is
+  public, so never commit the email or password. Change it with
+  `tools/make-login-hash.mjs`, then redeploy. No limit on the number of
+  attempts beyond a 1-second delay. Local and Electron copies have no login.
+- **Not done yet**: other events' rules, the Event Timing tab (still the old
+  scoring), birth-time sensitivity check, Client Reading
   tab (full/mellowed), testing on real cases.
 
 ## Deferred (by your explicit decision, not overlooked)
