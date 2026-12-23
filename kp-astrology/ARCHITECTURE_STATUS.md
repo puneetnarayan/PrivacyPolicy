@@ -3,6 +3,15 @@
 This tracks what's implemented against the requested architecture, so it's
 clear what's real vs. deferred at any point.
 
+## Versions
+
+- **2.0** (23 Dec 2026): Krishnamurti ayanamsa and corrected significators,
+  Event Verdict for 18 life events with dates and a birth time check, Client
+  Reading, login, new interface, North Indian charts drawn anticlockwise.
+- **1.0**: first complete version, with Saved Natives.
+
+The number is kept in `js/updater.js` and `package.json`.
+
 ## Done
 
 - **"Saved Natives" tab — CSV-backed save/search/load** (`js/savedNatives.js`,

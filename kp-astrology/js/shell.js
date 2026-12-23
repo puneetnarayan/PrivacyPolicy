@@ -12,6 +12,7 @@ function shortDate(isoDate) {
 
 function initShell() {
   const root = document.documentElement;
+  el('appVersion').textContent = 'Version ' + INSTALLED_VERSION.replace(/\.0$/, '');
   const remember = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* private browsing */ } };
   const recall = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
 

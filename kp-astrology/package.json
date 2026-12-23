@@ -1,6 +1,6 @@
 {
   "name": "kp-astrology-analyzer",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Offline-first KP/Vedic astrology desktop app",
   "main": "main.js",
   "scripts": {

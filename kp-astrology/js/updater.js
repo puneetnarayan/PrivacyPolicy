@@ -26,7 +26,7 @@ const UPDATER_STORAGE_KEY = 'kpAstrologyLastUpdateCheck';
 const CHECK_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const FETCH_TIMEOUT_MS = 4000;
 
-const INSTALLED_VERSION = '1.0.0';
+const INSTALLED_VERSION = '2.0.0'; // keep in step with package.json
 // Placeholder — point this at your real hosting once available (a raw file
 // URL, your own server, a shared/synced folder served over http(s), etc.).
 // Until then, fetches to this will simply fail and the checker no-ops.
