@@ -265,6 +265,43 @@
   <button id="compareRulesBtn">Compare Old vs New Rules</button>
 </fieldset>
 <div id="rulesComparisonOutput"></div>
+<fieldset>
+  <legend>Real Cases for Testing</legend>
+  <p>To find out how often the predictions are right, collect 20 to 30 people whose lives you know. Fill in one row for each person.</p>
+  <a class="button-link" id="realCasesTemplateLink" href="real-cases-template.csv" download="real-cases-template.csv">Download CSV template</a>
+  <details><summary>How to fill it in</summary>
+  <ul>
+    <li><strong>For each event, write one of these:</strong> the date, <strong>Yes</strong> if it happened but the date is unknown, <strong>No</strong> if it did not happen, or leave it blank if you do not know.</li>
+    <li><strong>Write dates as 14-Aug-1972.</strong> If you only know the month or year, write Aug-1972 or 1972.</li>
+    <li><strong>Include plenty of No answers.</strong> They are the only way to find out whether the app says "yes" too often.</li>
+    <li><strong>Do not choose people because the app got them right,</strong> and do not look at their verdicts first.</li>
+    <li><strong>CaseID:</strong> use a number or code, not a name. Keep your own list of who is who. Do not put the filled-in file on GitHub, because this project can be read by anyone there.</li>
+    <li><strong>TimeSource:</strong> where the birth time came from, such as hospital record, birth certificate or family memory. <strong>TimeErrorMinutes:</strong> how many minutes it could be wrong by.</li>
+    <li><strong>TimeZone:</strong> Asia/Kolkata for India. <strong>RecordedOn:</strong> the date you filled in the row. A "No" means "not by this date".</li>
+    <li>Delete the two example rows.</li>
+  </ul>
+  <div style="overflow-x:auto;"><table><thead><tr><th>Column</th><th>Date (or Yes)</th><th>No</th></tr></thead><tbody>
+    <tr><td>Marriage</td><td>Wedding date</td><td>Never married</td></tr>
+    <tr><td>Childbirth</td><td>Birth date of the first child. Add others after a semicolon</td><td>Wanted a child but had none. Leave blank if they never tried</td></tr>
+    <tr><td>Property Purchase</td><td>Date the first home was bought</td><td>Never owned a home</td></tr>
+    <tr><td>Winning a Court Case</td><td>Date the case was won</td><td>Lost the case. Leave blank if there was no case</td></tr>
+    <tr><td>Money (comfort or poverty)</td><td>Yes = comfortable for most of adult life</td><td>Long years of poverty</td></tr>
+    <tr><td>Heavy Money Loss</td><td>Date of the loss</td><td>Never had one</td></tr>
+    <tr><td>Serious Illness</td><td>Date it was found</td><td>Never had one</td></tr>
+    <tr><td>Operation</td><td>Date of the operation</td><td>Never had one</td></tr>
+    <tr><td>Job</td><td>Date the first job started</td><td>Looked for work but never got a job</td></tr>
+    <tr><td>Promotion</td><td>Date of the first promotion</td><td>Employed for years, never promoted. Leave blank if never employed</td></tr>
+    <tr><td>Job Change</td><td>Date of the first change of job</td><td>Always stayed in one job. Leave blank if never employed</td></tr>
+    <tr><td>Job Loss</td><td>Date the job was lost</td><td>Never lost a job. Leave blank if never employed</td></tr>
+    <tr><td>Business</td><td>Date a business that did well was started</td><td>The business failed. Leave blank if they never ran one</td></tr>
+    <tr><td>Education</td><td>Date they finished their schooling</td><td>Left without finishing</td></tr>
+    <tr><td>Higher Education</td><td>Date of the degree</td><td>Wanted or started one but did not get it</td></tr>
+    <tr><td>Competitive Examination</td><td>Date an exam was passed</td><td>Sat exams but never passed. Leave blank if they never sat one</td></tr>
+    <tr><td>Foreign Travel</td><td>Date of the first trip abroad</td><td>Never went abroad</td></tr>
+    <tr><td>Foreign Settlement</td><td>Date they moved abroad to live</td><td>Never lived abroad, or came back for good</td></tr>
+  </tbody></table></div>
+  </details>
+</fieldset>
 </div>
 
 <div class="tab-panel" id="tabCharts">

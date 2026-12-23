@@ -825,6 +825,11 @@ The number is kept in `js/updater.js` and `package.json`.
   as "Enter" or "Select" is treated as a problem and stays until closed. The
   page name is kept in the address (`#/EventVerdict`). A new page needs a
   `.tab-button` in a `.nav-group` and a matching `.tab-panel`.
+- **Real cases template** (`real-cases-template.csv`, linked from Saved
+  Natives): one row per person, one column per verdict event, for the planned
+  back-test. An event cell holds a date, Yes, No or nothing. The event columns
+  must match the labels of `VERDICT_EVENTS`, in the same order. The app does not
+  read filled-in files yet. Filled-in files are personal data: never commit them.
 - **Career, education and travel** (`verdictEngine.js`): job, promotion, job
   change, job loss (a risk), business, education, higher education, competitive
   exams, travel abroad, settling abroad. Same caution as above: read from web

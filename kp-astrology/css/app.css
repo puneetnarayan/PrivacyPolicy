@@ -91,6 +91,8 @@ main { max-width: 1240px; padding: 14px 24px 60px; outline: none; }
 /* Buttons */
 button { background: var(--button); border: 1px solid var(--button-line); border-radius: 6px; padding: 6px 14px; font: inherit; font-size: .95em; cursor: pointer; color: var(--text); }
 button:hover { background: var(--button-hover); }
+.button-link { display: inline-block; background: var(--button); border: 1px solid var(--button-line); border-radius: 6px; padding: 6px 14px; color: var(--text); text-decoration: none; }
+.button-link:hover { background: var(--button-hover); }
 button:disabled { opacity: .5; cursor: default; }
 button.primary { background: var(--primary); border-color: var(--accent-line); font-weight: 600; }
 button.primary:hover { background: var(--primary-hover); }
@@ -105,7 +107,7 @@ button.danger:hover { background: var(--g-worse); }
 .controls { display: flex; gap: 10px 14px; align-items: flex-end; flex-wrap: wrap; margin: 10px 0; }
 fieldset { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; min-width: 0; margin: 10px 0; padding: 10px 14px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shadow); }
 legend { font-weight: 600; padding: 0 6px; }
-fieldset > p, fieldset > div, fieldset > .controls { flex: 1 1 100%; min-width: 0; max-width: 100%; margin: 0; }
+fieldset > p, fieldset > details, fieldset > div, fieldset > .controls { flex: 1 1 100%; min-width: 0; max-width: 100%; margin: 0; }
 fieldset label, .controls label { display: inline-flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; font-size: .92em; color: var(--text-2); }
 label:has(> input[type=checkbox]), label:has(> input[type=radio]) { flex-direction: row !important; align-items: center; gap: 6px !important; color: var(--text) !important; padding: 5px 0; }
 #readingTopics label.muted { color: var(--muted) !important; }
