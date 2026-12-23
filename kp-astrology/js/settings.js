@@ -15,13 +15,15 @@ const SETTINGS_LOGIC_TEXT = [
   ['2. Settings persist locally (in this browser) between sessions, so they don\'t need re-selecting every time.'],
   ['3. Only options with a real, implemented formula are selectable — this app will not offer a setting it can\'t actually compute.'],
   [''],
-  ['Currently implemented: Lahiri ayanamsa, Placidus houses, Mean Node for Rahu/Ketu — computed by real Swiss Ephemeris (js/swissephBridge.js) once it loads, or by this app\'s own astronomy-engine-based fallback otherwise (see the engine status line at the top of the page). Additional ayanamsas/house systems require wiring them into the bridge/fallback first — this is a placeholder for that future expansion (Swiss Ephemeris itself already supports several, including a Krishnamurti ayanamsa, not yet exposed as a setting here), not a claim those options work today.']
+  ['Ayanamsa: Krishnamurti is the KP standard and the default. Lahiri is about 5.8 arc-minutes larger. The difference is small but it changes some cusp sub lords and moves dasha dates by 16 to 53 days, so use one setting for all your KP work. Saving a change recalculates a chart that was generated from birth details. A chart you uploaded or typed in keeps its own values.'],
+  ['Houses are Placidus and Rahu/Ketu use the Mean Node, computed by Swiss Ephemeris (js/swissephBridge.js) once it loads, or by this app\'s own astronomy-engine-based fallback otherwise (see the engine status line at the top of the page).']
 ];
 
 const SETTINGS_STORAGE_KEY = 'kpAstrologyAppSettings';
 
 const AVAILABLE_AYANAMSAS = [
-  { id: 'lahiri', label: 'Lahiri (Chitrapaksha) — implemented', implemented: true }
+  { id: 'krishnamurti', label: 'Krishnamurti (KP standard)', implemented: true },
+  { id: 'lahiri', label: 'Lahiri (Chitrapaksha)', implemented: true }
 ];
 const AVAILABLE_HOUSE_SYSTEMS = [
   { id: 'placidus', label: 'Placidus — implemented', implemented: true }
@@ -32,16 +34,22 @@ const AVAILABLE_NODE_METHODS = [
 ];
 
 const DEFAULT_SETTINGS = {
-  ayanamsa: 'lahiri',
+  ayanamsa: 'krishnamurti',
   houseSystem: 'placidus',
   nodeMethod: 'mean'
 };
+
+// Settings saved before version 2 always held 'lahiri', because it was the
+// only option then. That was not a choice, so it is not carried forward.
+const SETTINGS_VERSION = 2;
 
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const saved = JSON.parse(raw);
+    if (!(saved.settingsVersion >= SETTINGS_VERSION)) delete saved.ayanamsa;
+    return { ...DEFAULT_SETTINGS, ...saved };
   } catch (e) {
     return { ...DEFAULT_SETTINGS };
   }
@@ -49,7 +57,7 @@ function loadSettings() {
 
 function saveSettings(settings) {
   try {
-    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ ...settings, settingsVersion: SETTINGS_VERSION }));
   } catch (e) {
     // localStorage unavailable (e.g. private browsing) — settings just won't persist this run.
   }

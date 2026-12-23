@@ -13,7 +13,7 @@ const KP_METHODOLOGY_COMMON_LOGIC_TEXT = [
   ['Every methodology tab below (Four-Step Theory, S.P. Khullar, K. Bhaskaran, Naadi Significators) reads the SAME currently-loaded chart (Chart & Analysis tab\'s Planets/Cusps tables) and the SAME underlying significator engine (significators.js) — only the PRESENTATION and interpretation layer differs per tab. Each has its own Refresh button and does not recompute or alter any other tab.'],
   ['Notation: "#" = the planet is posited in a nakshatra ruled by itself ("in its own star"). "*" = NO OTHER planet is posited in a nakshatra ruled by this planet ("no planet in its star") — this is also the Four-Step Theory\'s own strength test. "R" (shown in red) = retrograde.'],
   ['"(+)" on a planet marks that its own significator houses include BOTH a supporting house (Favorable: 1,3,5,7,9,11) and an obstructing house (Unfavorable: 4,8,12) at once — both influences are present together.'],
-  ['Node representation (Rahu/Ketu) is always shown as TWO SEPARATELY LABELED conventions, never merged: (a) the sign lord of the sign the node occupies, and (b) any planet conjunct the node (by exact longitude if available, else by same house placement).']
+  ['Node representation (Rahu/Ketu) is shown as two separately labeled conventions: (a) the sign lord of the sign the node occupies, and (b) any planet conjunct the node (by exact longitude if available, else by same house placement). The significator engine counts both.']
 ];
 
 // Fixed KP house-nature classification — the SAME one cuspalInterlinks.js
@@ -79,29 +79,6 @@ function hasSupportAndObstructMix(houses) {
   const hasFav = houses.some(h => KP_HOUSE_NATURE.favorable.includes(h));
   const hasUnfav = houses.some(h => KP_HOUSE_NATURE.unfavorable.includes(h));
   return hasFav && hasUnfav;
-}
-
-// Node representation (Rahu/Ketu), always as two separately labeled
-// conventions. Uses exact-longitude conjunction (same CONJUNCTION_ORB test
-// planetaryRelations.js already applies elsewhere) when longitude is
-// available on both records, else falls back to same-house placement.
-function nodeRepresentation(nodePlanet, planets) {
-  const signLordConvention = SIGN_LORD[nodePlanet.sign] || null;
-  const nodeLon = parseFloat(nodePlanet.longitude);
-  let conjunctConvention, conjunctMethod;
-  if (!isNaN(nodeLon) && typeof angularSeparation === 'function' && typeof CONJUNCTION_ORB === 'number') {
-    conjunctConvention = planets
-      .filter(p => p.name !== nodePlanet.name && !isNaN(parseFloat(p.longitude)) &&
-        angularSeparation(parseFloat(p.longitude), nodeLon) <= CONJUNCTION_ORB)
-      .map(p => p.name);
-    conjunctMethod = 'exact longitude, same rule as Planetary Relations';
-  } else {
-    conjunctConvention = planets
-      .filter(p => p.name !== nodePlanet.name && Number(p.house) === Number(nodePlanet.house))
-      .map(p => p.name);
-    conjunctMethod = 'same house placement (exact longitude not available)';
-  }
-  return { signLordConvention, conjunctConvention, conjunctMethod };
 }
 
 // Snapshot of the currently loaded chart, built once per tab Refresh —
@@ -174,7 +151,7 @@ if (typeof module !== 'undefined') {
     KP_METHODOLOGY_COMMON_LOGIC_TEXT, KP_HOUSE_NATURE,
     PLANET_ABBR, abbr,
     findPlanetRecord, housesOwnedBy, noPlanetInOwnStar, inOwnStar, planetNotation,
-    hasSupportAndObstructMix, nodeRepresentation, buildMethodologyChartData,
+    hasSupportAndObstructMix, buildMethodologyChartData,
     bestConnectingPlanet, judgementLanguage, JUDGEMENT_BANDS, ageBreakdown
   };
 }

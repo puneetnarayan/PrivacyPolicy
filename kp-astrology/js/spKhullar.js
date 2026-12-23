@@ -8,7 +8,7 @@ const SP_KHULLAR_LOGIC_TEXT = [
   ['S.P. Khullar — Logic and Sequence'],
   [''],
   ['"Lords of" shows the Sign Lord, Star Lord, Sub Lord, and Sub-Sub Lord of the planet\'s OWN position, each with that lord\'s own occupied house — plus the planet\'s own occupied house ("Posited").'],
-  ['"Positional" shows the planet\'s own significator houses (occupant/owner/star-lord chain, from significators.js, unchanged).'],
+  ['"Positional" shows the planet\'s own significator houses (star lord\'s houses and its own, from significators.js).'],
   ['"Star Lord" / "Sub Lord" / "S.S Lord" each show that LORD planet and its OWN significator houses (not the original planet\'s) — tracing the chain outward one link at a time.'],
   ['"(+)" marks a planet whose own significator houses include BOTH a supporting house (Favorable: 1,3,5,7,9,11) and an obstructing house (Unfavorable: 4,8,12).'],
   [''],

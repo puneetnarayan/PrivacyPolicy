@@ -11,13 +11,13 @@
 const KP_DEFAULT_LOGIC_TEXT = [
   ['KP Default — Logic and Sequence'],
   [''],
-  ['This tab is a presentation layer over the app\'s existing, unchanged significator engine (significators.js: occupant / owner / star-lord-of-occupant / star-lord-of-owner) and KP sub-lord derivation (kpSubLords.js) — it introduces no new significator rule.'],
+  ['This tab is a presentation layer over the app\'s significator engine (significators.js: planets in the star of an occupant / occupant / planets in the star of the owner / owner) and KP sub-lord derivation (kpSubLords.js) — it introduces no new significator rule.'],
   ['A. Planet Significator Table: for each planet, its Sign, Star Lord, Sub Lord, Sub-Sub Lord, and the houses it signifies (reverse-indexed from significators.js).'],
-  ['B. Node Representation: for Rahu/Ketu, shown as two separately labeled conventions — the sign lord of the occupied sign, and any planet conjunct the node.'],
+  ['B. Node Representation: for Rahu/Ketu, shown as two separately labeled conventions — the sign lord of the occupied sign, and any planet conjunct the node. The significator engine counts both.'],
   ['C. Detailed Planet Analysis: for each planet, the houses signified via itself (Self), via its Star Lord (STL), via its Sub Lord (SUB), and via the Star Lord OF that Sub Lord (STL of SUB) — plus which cusps its chain touches and its aspects (Vedic whole-sign, from planetaryRelations.js) when exact longitude is available.'],
-  ['D. Planet Signification Table: each house a planet signifies, with the SOURCE of that signification (Occupant / Owner / Star Lord of Occupant / Star Lord of Owner) shown separately, per significators.js\'s own 4-level hierarchy — strongest listed first.'],
+  ['D. Planet Signification Table: each house a planet signifies, with the SOURCE of that signification (In Star of Occupant / Occupant / In Star of Owner / Owner) shown separately, per significators.js\'s own 4-level hierarchy — strongest listed first.'],
   ['E. Cusp Signification Table: all 12 cusps with Sign, Sign Lord, Star Lord, Sub Lord, Sub-Sub Lord, and that house\'s significations.'],
-  ['F. House-wise Significators: the same per-house Occupants/Owners/Star-Lord breakdown already shown on the Chart & Analysis tab, reproduced here for completeness alongside the planet-wise views above.'],
+  ['F. House-wise Significators: the same per-house four-level breakdown already shown on the Chart & Analysis tab, reproduced here for completeness alongside the planet-wise views above.'],
   [''],
   ['Caveat: this tab reuses the SAME data the Chart & Analysis tab already computes and shows (significators, sub-lords) — it does not recompute or override it. If a field is genuinely unavailable from the current chart (e.g. aspects without exact longitude), it is shown as "Not available from current calculation engine" rather than a guessed value.']
 ];
@@ -87,13 +87,15 @@ function planetSignificationSources(planetName, chartData) {
   const sources = [];
   Object.keys(significators).forEach(h => {
     const s = significators[Number(h)];
-    if (s.occupants.includes(planetName)) sources.push({ house: Number(h), level: 'Occupant' });
-    if (s.owners.includes(planetName)) sources.push({ house: Number(h), level: 'Owner' });
-    if (s.starLordOfOccupants.includes(planetName)) sources.push({ house: Number(h), level: 'Star Lord of Occupant' });
-    if (s.starLordOfOwners.includes(planetName)) sources.push({ house: Number(h), level: 'Star Lord of Owner' });
+    const add = (names, level) => { if (names.includes(planetName)) sources.push({ house: Number(h), level }); };
+    add(s.inStarOfOccupants, 'A');
+    add([...s.occupants, ...s.nodeAgentsOfOccupants], 'B');
+    add(s.inStarOfOwners, 'C');
+    add([...s.owners, ...s.nodeAgentsOfOwners], 'D');
   });
-  const primary = sources.filter(s => s.level === 'Occupant' || s.level === 'Owner');
-  const secondary = sources.filter(s => s.level === 'Star Lord of Occupant' || s.level === 'Star Lord of Owner');
+  // Through its star lord first (levels A and C), then through itself (B and D).
+  const primary = sources.filter(s => s.level === 'A' || s.level === 'C');
+  const secondary = sources.filter(s => s.level === 'B' || s.level === 'D');
   return { sources, primaryHouses: [...new Set(primary.map(s => s.house))].sort((a, b) => a - b), secondaryHouses: [...new Set(secondary.map(s => s.house))].sort((a, b) => a - b) };
 }
 

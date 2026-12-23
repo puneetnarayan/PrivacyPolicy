@@ -31,7 +31,11 @@ const swe = new SwissEph();
 
 window.SWISSEPH_INIT_PROMISE = swe.initSwissEph()
   .then(() => {
-    swe.set_sid_mode(swe.SE_SIDM_LAHIRI, 0, 0);
+    // Ayanamsa chosen in Settings; ephemeris.js holds the active value.
+    window.sweSetAyanamsa = function (id) {
+      swe.set_sid_mode(id === 'lahiri' ? swe.SE_SIDM_LAHIRI : swe.SE_SIDM_KRISHNAMURTI, 0, 0);
+    };
+    window.sweSetAyanamsa(window.getActiveAyanamsa());
     window.SWISSEPH_READY = true;
 
     // --- Plain synchronous globals, matching what ephemeris.js / placidusCusps.js need ---
@@ -41,7 +45,7 @@ window.SWISSEPH_INIT_PROMISE = swe.initSwissEph()
       Jupiter: swe.SE_JUPITER, Venus: swe.SE_VENUS, Saturn: swe.SE_SATURN
     };
 
-    // Sidereal longitude (Lahiri) for one body, for the given UTC Date.
+    // Sidereal longitude (active ayanamsa) for one body, for the given UTC Date.
     window.sweSingleLongitude = function (bodyName, date) {
       const jd = dateToJulianDayUtc(date);
       if (bodyName === 'Rahu') {

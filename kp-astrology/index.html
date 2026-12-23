@@ -63,7 +63,7 @@
   .dasha-column tr.dasha-row-current td { font-weight: bold; }
 
   /* Tab strip for new features (existing single-page content stays in "Chart & Analysis") */
-  .tab-strip { display: flex; gap: 8px; margin: 16px 0; border-bottom: 2px solid #ddd; padding-bottom: 8px; }
+  .tab-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; border-bottom: 2px solid #ddd; padding-bottom: 8px; }
   .tab-button { background-color: #f0e6ff; border: 1px solid #cbb8ee; border-radius: 6px 6px 0 0; padding: 8px 18px; font-size: 0.95em; cursor: pointer; color: #2c3e50; }
   .tab-button:hover { background-color: #e4d3ff; }
   .tab-button.active { background-color: #b98cf2; color: #fff; border-color: #9a6bd8; font-weight: bold; }
@@ -129,6 +129,18 @@
   .career-caution-tag { background-color: #fff3cd; color: #8a6d3b; border: 1px solid #f0c36d; border-radius: 4px; padding: 1px 6px; font-size: 0.8em; font-weight: bold; }
   .career-caution-block { background-color: #fff8e6; border: 2px dashed #e0a800; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
   .career-caution-block ul { margin: 4px 0; }
+
+  /* Event Verdict: one colour per grade, shared by the card and the notes on other tabs. */
+  .verdict-card { border: 1px solid rgba(0,0,0,0.15); border-left-width: 8px; border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+  .verdict-grade { font-size: 1.4em; font-weight: bold; }
+  .verdict-note { border: 1px solid rgba(0,0,0,0.15); border-left-width: 6px; border-radius: 6px; padding: 6px 10px; }
+  .verdict-excellent { background-color: #d3efd3; border-left-color: #1b5e20; }
+  .verdict-good      { background-color: #eaf7e0; border-left-color: #558b2f; }
+  .verdict-average   { background-color: #fff9db; border-left-color: #b8860b; }
+  .verdict-bad       { background-color: #ffe5d0; border-left-color: #c75300; }
+  .verdict-worse     { background-color: #fbd5d5; border-left-color: #a31515; }
+  .verdict-limits { background: #f4f4f4; border-radius: 6px; padding: 8px 12px; }
+  .muted { color: #666; font-size: 0.9em; }
 </style>
 </head>
 <body>
@@ -137,6 +149,7 @@
 
 <div class="tab-strip">
   <button class="tab-button active" id="tabBtnMain" data-tab="tabMain">Chart &amp; Analysis</button>
+  <button class="tab-button" id="tabBtnEventVerdict" data-tab="tabEventVerdict">Event Verdict</button>
   <button class="tab-button" id="tabBtnTransit" data-tab="tabTransit">Live Transit Table</button>
   <button class="tab-button" id="tabBtnRectify" data-tab="tabRectify">Birth Time Rectification</button>
   <button class="tab-button" id="tabBtnEventTiming" data-tab="tabEventTiming">Event Timing</button>
@@ -651,6 +664,21 @@
   <label>Search: <input type="text" id="savedNativesSearch" placeholder="Search name, city, notes, ..." style="width:50%;"></label>
 </fieldset>
 <div id="savedNativesTable"></div>
+
+<fieldset>
+  <legend>Old vs New Rules</legend>
+  <p>Shows how each saved native's reading changed when the significator rule and ayanamsa were corrected. With no CSV connected, it compares the birth details in Chart &amp; Analysis.</p>
+  <button id="compareRulesBtn">Compare Old vs New Rules</button>
+</fieldset>
+<div id="rulesComparisonOutput"></div>
+</div>
+
+<div class="tab-panel" id="tabEventVerdict">
+<h2>Event Verdict</h2>
+<p>Is the event promised in this chart? The sub lord of the event's main cusp decides, opposing houses count against it, and "denied" is a possible answer. Uses the chart loaded in Chart &amp; Analysis. Marriage is the first event; the others follow once you have checked it.</p>
+<div id="eventVerdictLogicOutput"></div>
+<div class="controls"><label>Event: <select id="eventVerdictSelect"></select></label></div>
+<div id="eventVerdictOutput"></div>
 </div>
 
 <div class="tab-panel" id="tabSettings">
@@ -668,6 +696,7 @@
     <select id="settingNodeMethod"></select>
   </label><br><br>
   <button id="saveSettingsBtn">Save Settings</button>
+  <span id="settingsSaveStatus" class="muted"></span>
 </fieldset>
 <div id="settingsSummaryBox" class="output-box pastel-green"></div>
 
@@ -697,6 +726,8 @@
 <script src="js/dynamicTransit.js"></script>
 <script src="js/rectification.js"></script>
 <script src="js/eventRules.js"></script>
+<script src="js/verdictEngine.js"></script>
+<script src="js/engineComparison.js"></script>
 <script src="js/eventTimingEngine.js"></script>
 <script src="js/horaryTable.js"></script>
 <script src="js/horaryChart.js"></script>

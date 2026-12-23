@@ -10,7 +10,7 @@ const PLACIDUS_LOGIC_TEXT = [
   ['2. The Midheaven (10th cusp) and Ascendant (1st cusp) are computed directly from ARMC, the true obliquity of the ecliptic, and geographic latitude, using standard closed-form spherical astronomy formulas.'],
   ['3. Cusps 11, 12, 2, and 3 are Placidus-specific: each is defined by TIME, not degrees — the point on the ecliptic whose diurnal (11, 12) or nocturnal (2, 3) semi-arc has been trisected. This has no closed-form solution, so each is found by iterating: guess a longitude, compute its declination and "ascensional difference," derive the right ascension the point must have, convert back to a longitude, and repeat until it stops changing (a handful of iterations).'],
   ['4. Cusps 4-9 are exactly 180° opposite cusps 10-3 (a property of every quadrant house system, Placidus included), so they are mirrored rather than separately iterated.'],
-  ['5. All cusps are computed in the tropical zodiac first, then converted to sidereal (KP\'s zodiac) by subtracting the same Lahiri ayanamsa used elsewhere in this app.'],
+  ['5. All cusps are computed in the tropical zodiac first, then converted to sidereal (KP\'s zodiac) by subtracting the same ayanamsa used elsewhere in this app (see Settings; Krishnamurti by default).'],
   [''],
   ['Verified: for a test chart (1990-05-15 05:00 UTC, 28.6139°N 77.2090°E), this fallback implementation\'s Ascendant/cusps matched real Swiss Ephemeris\'s output to within the expected ayanamsa-precision difference (a few hundredths of a degree) — cross-checked once Swiss Ephemeris became available, resolving the earlier "not yet cross-verified" caveat for this specific case. Still worth spot-checking your own real charts against another trusted source.'],
   ['Placidus cusps become unreliable or undefined at extreme latitudes (inside the polar circles) where the semi-arc trisection has no valid solution for some houses — this is a known limitation of the Placidus system itself, not specific to this implementation.']
@@ -97,7 +97,7 @@ function computePlacidusCuspsSidereal(date, latitude, longitude) {
   const armc = normalizeDegrees((gastHours + longitude / 15) * 15);
   const eps = Astronomy.e_tilt(date).tobl;
   const tropical = computePlacidusCuspsTropical(armc, eps, latitude);
-  const ayanamsa = lahiriAyanamsaDegrees(date);
+  const ayanamsa = ayanamsaDegrees(date);
   const sidereal = {};
   for (let h = 1; h <= 12; h++) sidereal[h] = normalizeDegrees(tropical[h] - ayanamsa);
   return sidereal;
@@ -114,7 +114,7 @@ function computeAscendantSidereal(date, latitude, longitude) {
   const armc = normalizeDegrees((gastHours + longitude / 15) * 15);
   const eps = Astronomy.e_tilt(date).tobl;
   const ascTropical = computeAscendant(armc, eps, latitude);
-  const ayanamsa = lahiriAyanamsaDegrees(date);
+  const ayanamsa = ayanamsaDegrees(date);
   return normalizeDegrees(ascTropical - ayanamsa);
 }
 
